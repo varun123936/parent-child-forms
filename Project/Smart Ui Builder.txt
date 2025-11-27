@@ -1,0 +1,24 @@
+cdkDragDrop is an Angular CDK (Component Dev Kit) feature that allows you to drag and drop UI elements.
+
+cdkDrag → to make an element draggable
+
+cdkDropList → where elements can be dropped
+
+(cdkDropListDropped) event → to detect drop and update data
+
+[cdkDropListData]="todo"
+👉 This binds the array itself to the list.
+When you drop something, Angular CDK updates this array.
+
+#todoList → template reference variable
+="cdkDropList" → the type of object you're referencing (Angular CDK drop list)
+
+you’re very close, but one key thing is missing — the lists are not connected.
+
+In Angular CDK, if you want to drag between two lists, you must add:
+
+✅ cdkDropListConnectedTo="['otherListName']"
+
+Otherwise, CDK treats them as isolated lists.
+
+

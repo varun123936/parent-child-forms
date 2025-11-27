@@ -1,0 +1,298 @@
+Here is a complete, realistic interview roadmap for a 4-year Full-Stack Engineer (Angular + Node.js + JS + HTML/CSS + basic AWS).
+These are exactly the types of questions companies ask in real interviews for your profile.
+
+✅ 1. Angular (Very Common for 4 Years)
+Core & Scenario-Based Questions
+
+
+What is the difference between Subject vs BehaviorSubject vs ReplaySubject?
+
+
+Explain Change Detection in Angular. What is the role of Zone.js?
+
+
+What is OnPush Change Detection? When do you use it?
+
+
+Explain lazy loading and preloading strategies.
+
+
+How does dependency injection work internally?
+
+
+What is the difference between Template-Driven vs Reactive Forms?
+
+
+Scenario:
+➤ Based on dropdown selection, disable some form controls — how will you do it in Reactive Forms?
+
+
+What is tree-shaking?
+
+
+What is the difference between pipe vs pure pipe vs impure pipe?
+
+
+What is ControlValueAccessor? When do you implement it?
+
+
+Explain route guards (AuthGuard, CanDeactivate).
+
+
+Explain interceptors with a real-time use case (JWT token refresh, global error handling).
+
+
+How to create dynamic components?
+
+
+How do you implement Drag and Drop using CDK?
+
+
+
+✅ 2. Node.js (Backend + Real Scenarios)
+Core Topics
+
+
+Event Loop — explain phases
+
+
+What is microtask queue vs callback queue?
+
+
+Explain streams and buffers
+
+
+What is cluster module in Node.js?
+
+
+How to handle memory leaks?
+
+
+Scenario-Based
+
+
+If multiple users edit same data, how to implement locking mechanism?
+
+
+How will you design an OTP email verification service?
+
+
+Explain a real-time performance issue you solved in Node.js.
+
+
+How will you secure APIs using middleware?
+
+
+What is the difference between:
+
+
+process.nextTick()
+
+
+setImmediate()
+
+
+
+
+How to handle:
+
+
+Pagination
+
+
+Filtering
+
+
+Bulk inserts
+
+
+File uploads
+
+
+
+
+Database (SQL/NoSQL)
+
+
+Joins, indexing, transactions
+
+
+Query optimization
+
+
+How to avoid deadlocks?
+
+
+
+✅ 3. JavaScript (Must-Ask for 4 Years)
+Core Questions
+
+
+Event loop, call stack, microtasks
+
+
+Closures + memory leak issues
+
+
+Hoisting
+
+
+Prototypes & prototype chain
+
+
+Arrow functions vs normal functions
+
+
+bind(), call(), apply() differences
+
+
+map(), filter(), reduce(), flatMap() deep explanation
+
+
+Currying
+
+
+Debounce vs Throttle
+
+
+Generators & Use cases
+
+
+Promises vs async/await
+
+
+Scenario Questions
+
+
+"How do you avoid memory leak after closure execution?"
+
+
+"How do you implement deep copy & shallow copy?"
+
+
+"How to make API retries with exponential backoff?"
+
+
+
+✅ 4. HTML + CSS
+Very basic but they check fundamentals:
+
+
+Flex vs Grid
+
+
+Position properties
+
+
+Box model
+
+
+Responsive strategies (media queries, fluid layouts)
+
+
+Shadow DOM basics
+
+
+How to build a reusable UI component
+
+
+They may ask you to write:
+
+
+A responsive card
+
+
+A small layout
+
+
+A button with hover/active states
+
+
+
+✅ 5. AWS (Since you know basics)
+They will ask these common ones:
+
+
+What is EC2?
+
+
+What is S3 and its storage classes?
+
+
+How does CloudFront work?
+
+
+What is IAM?
+
+
+What is VPC?
+
+
+What is Lambda?
+
+
+How to deploy Angular on S3?
+
+
+How will you deploy Node.js on EC2?
+
+
+
+✅ 6. System Design (For 4 years, easy to medium level)
+They don't expect high-level design but these:
+
+
+Design a Login system
+
+
+Design an OTP generation + email service
+
+
+Design a Notification service
+
+
+Design a file upload service
+
+
+Design a search + filtering system
+
+
+Design a shopping cart system
+
+
+
+✅ 7. Behavioral (You must answer properly)
+
+
+Why are you not working currently?
+Prepare a clean answer:
+
+“I took a break to upskill and work on personal projects.
+I am fully ready and actively looking for opportunities now.”
+
+
+
+Challenges solved in previous project
+
+
+How you handle conflicts
+
+
+How you estimate tasks
+
+
+Your strengths and weaknesses
+
+
+
+⭐ If you want, I can give you:
+✅ Full answers for all questions
+✅ Mock interview with rating
+✅ Resume correction for Full-stack roles
+✅ Real-time project explanations you can speak in interview
+✅ How to explain your Node.js + Angular project strongly
+
+Would you like:
+A) Detailed questions and answers?
+B) Scenario-based questions only?
+C) Complete mock interview?

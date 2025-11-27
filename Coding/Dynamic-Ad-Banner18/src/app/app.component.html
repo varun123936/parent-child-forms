@@ -1,0 +1,7 @@
+<h2>Drag and Drop List (Angular 18)</h2>
+
+<div cdkDropList (cdkDropListDropped)="drop($event)" class="list">
+  <div *ngFor="let item of items" cdkDrag class="list-item">
+    {{ item }}
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<h2>Drag and Drop Between Lists</h2>
+
+<div class="lists">
+  <!-- TO DO LIST -->
+  <div
+    cdkDropList
+    #todoList="cdkDropList"
+    [cdkDropListData]="todo"
+    [cdkDropListConnectedTo]="[doneList]"
+    class="list"
+    (cdkDropListDropped)="drop($event)"
+  >
+    <h3>To Do</h3>
+    <div *ngFor="let item of todo" cdkDrag class="list-item">
+      {{ item }}
+    </div>
+  </div>
+
+  <!-- DONE LIST -->
+  <div
+    cdkDropList
+    #doneList="cdkDropList"
+    [cdkDropListData]="done"
+    [cdkDropListConnectedTo]="[todoList]"
+    class="list"
+    (cdkDropListDropped)="drop($event)"
+  >
+    <h3>Done</h3>
+    <div *ngFor="let item of done" cdkDrag class="list-item">
+      {{ item }}
+    </div>
+  </div>
+</div>
+
+<p></p>
+
+{{todo}}

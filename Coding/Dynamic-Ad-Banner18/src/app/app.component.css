@@ -1,0 +1,14 @@
+.list {
+  width: 300px;
+  border: 2px dashed #9e9e9e;
+  padding: 10px;
+  border-radius: 8px;
+}
+.list-item {
+  padding: 10px;
+  margin: 5px;
+  background: #1976d2;
+  color: white;
+  border-radius: 6px;
+  cursor: grab;
+}

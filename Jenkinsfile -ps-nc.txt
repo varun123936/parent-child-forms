@@ -1,0 +1,45 @@
+node {
+    def app    
+            
+    stage('checkout') {
+        checkout([
+            $class: 'SubversionSCM',  
+            additionalCredentials: [], 
+            excludedCommitMessages: '', 
+            excludedRegions: '', 
+            excludedRevprop: '', 
+            excludedUsers: '', 
+            filterChangelog: false, 
+            ignoreDirPropChanges: false, 
+            includedRegions: '', 
+            locations: [[
+                credentialsId: 'mobile_svn_user', 
+                depthOption: 'infinity',
+                ignoreExternalsOption: true, 
+                local: '.', 
+                remote: 'https://10.75.20.66/svn/SCUBI_Notice/NoticeEditor/trunk/my_tinymce_app']], 
+            workspaceUpdater: [$class: 'CheckoutUpdater']
+        ])
+    }
+        
+    
+    stage('Build image'){    	
+    	docker.withRegistry('https://259978604723.dkr.ecr.us-gov-west-1.amazonaws.com','ecr:us-gov-west-1:ecsdeployuser'){    	    		
+        //	app = docker.build('259978604723.dkr.ecr.us-gov-west-1.amazonaws.com/psnc/correspondence/doceditor:v$BUILD_NUMBER')
+			app = docker.build('259978604723.dkr.ecr.us-gov-west-1.amazonaws.com/psnc/correspondence/doceditor')
+        }
+    }
+
+    stage('Push image'){ 
+    	docker.withRegistry('https://259978604723.dkr.ecr.us-gov-west-1.amazonaws.com','ecr:us-gov-west-1:ecsdeployuser'){       
+        	if (isUnix()) {        		
+            	sh 'docker push 259978604723.dkr.ecr.us-gov-west-1.amazonaws.com/psnc/correspondence/doceditor'
+        	} else {
+            	bat('docker push 259978604723.dkr.ecr.us-gov-west-1.amazonaws.com/psnc/correspondence/doceditor:v$BUILD_NUMBER')
+        	}
+        }
+    }
+        
+        
+   
+}

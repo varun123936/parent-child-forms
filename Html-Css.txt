@@ -1,0 +1,174 @@
+Smart Ui Builder Tool.
+Drag and Drop
+Dynamic Ad Banner(Dynamic component loader)
+
+CSS units
+What is vh?
+
+px(Absolute size)
+%(Related to parent width/height)
+vw/vh(Related to screen size)
+rem(related to root element font)
+em(related to it's font size)
+
+
+1)difference between getElementById and getElementsByClass?
+A)getElementById
+Usage: Selects a single element by its unique id.
+Return Value: Returns a single DOM element object. If no element with the specified ID exists, it returns null.
+
+getElementsByClassName
+Usage: Selects all elements that have a specified class name.
+Return Value: Returns a live HTMLCollection of elements. If no elements match, it returns an empty collection.
+
+2)what is querySelector and querySelectorAll. Differences between them?
+A)querySelector
+Purpose: Selects the first element that matches the specified CSS selector(s).
+Return Value: Returns the first matching element as a single DOM element object. If no elements match, it returns null.
+
+querySelectorAll
+Purpose: Selects all elements that match the specified CSS selector(s).
+Return Value: Returns a static NodeList of all matching elements. If no elements match, it returns an empty NodeList.
+HTMLCollections do not have array methods (like map, filter, etc.)
+
+3)Difference between append and prepend?
+A)append - Adds one or more elements or text nodes as the last child of a specified parent element.
+  prepend - Adds one or more elements or text nodes as the first child of a specified parent element.
+
+4)What is classList?
+A)Key Methods of classList
+add(className): Adds the specified class(es) to the element.
+remove(className): Removes the specified class(es) from the element.
+toggle(className): Adds the class if it doesn't exist, or removes it if it does.
+contains(className): Checks if the element has the specified class.
+replace(oldClass, newClass): Replaces an existing class with a new class.
+
+What is the purpose of the doctype declaration?
+Answer: It informs the browser about the HTML version being used, which helps ensure that the page is rendered correctly.
+
+What are semantic HTML elements? Can you give examples?
+Answer: Semantic HTML elements clearly describe their meaning in a human- and machine-readable way. Examples include <header>, <footer>, <article>, and <section>.
+
+Explain the difference between <div> and <span>.
+Answer: <div> is a block-level element used for layout purposes, while <span> is an inline element used to style a portion of text within a block.
+
+What is the purpose of the alt attribute in images?
+Answer: The alt attribute provides alternative text for an image if it cannot be displayed. It's also important for accessibility, helping screen readers describe images to visually impaired users.
+
+
+
+What is the difference between absolute, relative, and fixed positioning?
+
+Grid vs flexbox?
+
+
+Event Delegation?
+Concept: A technique to handle events efficiently by attaching a single event listener to a parent element instead of multiple listeners on child elements.
+                                                              OR
+Event delegation is a technique in JavaScript that allows you to manage events efficiently by attaching a single event listener to a parent element instead of multiple listeners on individual child elements. This approach leverages event bubbling, where events propagate from child elements up to their parent elements.
+
+Example:
+document.getElementById('parent').addEventListener('click', function(event) {
+    if (event.target.matches('.child')) {
+        console.log('Child clicked:', event.target);
+    }
+});
+
+
+Debouncing and Throttling
+JSON and AJAX
+Concept: Understanding how to work with JSON for data interchange and using AJAX (Asynchronous JavaScript and XML) to interact with APIs.
+Example:
+javascript
+Copy code
+const xhr = new XMLHttpRequest();
+xhr.open('GET', 'https://api.example.com/data');
+xhr.onload = () => {
+    if (xhr.status === 200) {
+        const data = JSON.parse(xhr.responseText);
+        console.log(data);
+    }
+};
+xhr.send();
+Similarly we have fetch and axios.
+
+
+1)What is HTML?
+A)HTML is standard markup language used to create web pages.
+  Markup language is a language which defines structure of a document using elements like headings,paragraphs,links,lists etc.
+
+2)Difference between HTML and HTML5?
+A)Semantic elements are added in HTML5
+  Form input types
+  Mobile compatability
+  Audio and video support :<audio>,<video>
+  
+
+3)What is the role of doctype in Html?
+A)It specifies the version of Html.
+
+4)What if you remove <!DOCTYPE html>?
+A)Browsers can still able to render the page but they will not be able to validate the version of Html.
+
+
+5)What are semantic elements?
+A)Semantic elements are the elements that provide meaning to the content they contain.
+
+6)Difference between block level and inline elements?
+A)Block level create blocks of content. Inline elements length depends on content length.
+  Block level elements start on a new line. Inline elements do not start on a new line.
+  You can set both width and height for block level elements. You can't set width and hiwght for inline elements.
+
+7)What are Html attributes and it's type?
+A)Html attributes provide additional information about Html elements.
+  Types:
+  1. Common attributes(Global attributes): id,class,style,data-*
+  2. Specific attributes: href,alt,src,type,value,name
+
+8)What will happen if 2 elements have same id's?
+A)It results invalid Html.
+
+9)What are data attributes in Html?
+A)Data attributes in HTML are custom attributes that let you store extra information on an element
+  They start with the prefix data-*
+  
+  You can easily read and modify data attributes using the dataset property.
+  const el = document.getElementById("user");
+
+  // Read values
+  console.log(el.dataset.name);
+
+10)What is the difference between Absolute and Relative url?
+
+11)What is fragment identifier in url?
+A)fragment identifier in url allows you to navigate from one section to another section within the same page.
+
+12)What is the purpose of base element in HTML?
+A)It is used to specify a base URL for relative URLs. 
+
+Main interview questions:
+
+1)Box model?
+A)Defines how margins, borders, padding, and content determine the element’s layout and size.
+
+2)specificity between id and class?
+A)
+| Selector Type                        | Example                           | Specificity Value | Notes       |
+| ------------------------------------ | --------------------------------- | ----------------- | ----------- |
+| **Inline styles**                    | `style="color:red"`               | **1000**          | Highest     |
+| **ID selectors**                     | `#header`                         | **100**           | Very strong |
+| **Class / Attribute / Pseudo-class** | `.title`, `[type=text]`, `:hover` | **10**            | Medium      |
+| **Element / Pseudo-element**         | `div`, `p::before`                | **1**             | Low         |
+| **Universal / Combinators**          | `*`, `>`, `+`, `~`                | **0**             | None        |
+
+3)Position in css?
+| **Position Type** | **One-Line Definition**                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| **static**        | The default position; element follows normal document flow and `top/right/bottom/left` have no effect. |
+| **relative**      | Positions the element relative to its original location without removing it from the normal flow.      |
+| **absolute**      | Removes the element from the normal flow and positions it relative to the nearest positioned ancestor. |
+| **fixed**         | Positions the element relative to the viewport and keeps it fixed during scrolling.                    |
+| **sticky**        | Acts like `relative` until a scroll threshold is reached, then sticks like `fixed`.                    |
+
+
+4)Flex and Grid?

@@ -1,0 +1,3 @@
+Puppeteer is used in my project to render dynamic HTML from TinyMCE and generate accurate PDF notices automatically using headless Chrome.
+Puppeteer runs in the headless.
+Headless = Browser runs without any visible UI (no Chrome window will open).
