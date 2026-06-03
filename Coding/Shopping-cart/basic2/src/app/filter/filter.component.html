@@ -1,0 +1,22 @@
+<div class="container mt-5">
+ 
+  <div class="form-group col-md-2">
+    <label for="dynamicDropdown">Select an Option:</label>
+    <select 
+      class="form-select" 
+      id="dynamicDropdown"
+      [(ngModel)]="selectedCategory" 
+      (change)="onChange()">
+      
+      <!-- Placeholder option shown before options load -->
+      <option value="" disabled selected *ngIf="categories.length === 0">Loading options...</option>
+
+      <!-- Dynamically generate options from the array -->
+      <option *ngFor="let option of categories" [value]="option">{{ option }}</option>
+    </select>
+  </div>
+
+  <div *ngIf="selectedCategory">
+    <p>You selected: {{ selectedCategory }}</p>
+  </div>
+</div>

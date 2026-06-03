@@ -1,0 +1,23 @@
+﻿<section class='page-header'>
+  <div>
+    <h1>Settings</h1>
+    <p>Requires the edit settings permission.</p>
+  </div>
+</section>
+
+<div class='card settings-card' *ngFor='let item of toggles'>
+  <div>
+    <div class='setting-title'>{{ item.label }}</div>
+    <div class='muted'>{{ item.description }}</div>
+  </div>
+  <label class='switch'>
+    <input type='checkbox' />
+    <span class='slider'></span>
+  </label>
+</div>
+
+<div class='card danger'>
+  <h3>Danger zone</h3>
+  <p class='muted'>Lock down access or rotate tokens. Use with care.</p>
+  <button type='button' class='ghost'>Rotate session keys</button>
+</div>

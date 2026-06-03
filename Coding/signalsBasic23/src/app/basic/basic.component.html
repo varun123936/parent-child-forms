@@ -1,0 +1,10 @@
+<p>basic works!</p>
+{{courseName()}}
+
+{{cityList() | json}}
+<p></p>
+
+<button (click)="changeArray()">Change cityList</button>
+<p></p>
+<input type="text" [(ngModel)]="cityName">
+<button (click)="addCity()">Add City</button>

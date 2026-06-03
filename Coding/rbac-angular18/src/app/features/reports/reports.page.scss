@@ -1,0 +1,21 @@
+﻿.report-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.report-title {
+  font-weight: 600;
+}
+
+.report-meta {
+  display: flex;
+  gap: 1.5rem;
+  color: var(--muted);
+}
+
+.status {
+  color: var(--accent);
+  font-weight: 600;
+}

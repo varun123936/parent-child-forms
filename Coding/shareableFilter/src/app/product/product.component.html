@@ -1,0 +1,28 @@
+<h2>Products</h2>
+
+<label>
+  Category:
+  <select [(ngModel)]="category" (change)="applyFilters()">
+    <option value="">All</option>
+    <option value="mobile">Mobile</option>
+    <option value="tv">TV</option>
+  </select>
+</label>
+
+<label>
+  Brand:
+  <select [(ngModel)]="brand" (change)="applyFilters()">
+    <option value="">All</option>
+    <option value="samsung">Samsung</option>
+    <option value="apple">Apple</option>
+    <option value="lg">LG</option>
+  </select>
+</label>
+
+<hr />
+
+<ul>
+  <li *ngFor="let p of products">
+    {{ p.name }}
+  </li>
+</ul>

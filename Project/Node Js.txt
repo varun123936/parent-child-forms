@@ -1,3 +1,159 @@
+Why HTML2PDF + Puppeteer together?
+Without Puppeteer ❌
+
+CSS breaks
+Page breaks not accurate
+Fonts missing
+Layout mismatch
+
+With Puppeteer ✅
+
+Same engine as Chrome
+Perfect rendering
+Print-media CSS supported
+
+HTML2PDF converts HTML into a printable format, and Puppeteer uses headless Chrome to render that HTML exactly like a browser and export it as a PDF.
+
+What “print-friendly HTML” really means
+
+It means:
+✔ Explicit page size
+✔ Margins defined
+✔ Controlled page breaks
+✔ Print-specific CSS
+✔ Font embedding
+
+pdf-lib is a JavaScript library to READ, EDIT, and CREATE PDFs.
+pdf-lib does:
+✔ Modify existing PDFs
+✔ Merge PDFs
+✔ Add watermark
+✔ Add page numbers
+✔ Add headers/footers after generation
+✔ Digitally sign PDFs
+
+TinyMCE HTML
+     ↓
+Print-friendly HTML
+     ↓
+Puppeteer (HTML → PDF)
+     ↓
+pdf-lib (edit PDF)
+     ↓
+Final PDF
+
+FormData is a JavaScript object used to send form fields and files together in an HTTP request.
+
+Multer is acting as the file upload handler for this app.
+
+It:
+Parses incoming multipart/form-data requests.
+Makes uploaded files available in memory (req.files[x].buffer).
+Passes those buffers to Oracle DB or other services for storage/processing.
+
+HTML2PDF is a method of converting HTML content into a PDF document.
+It is used when we need downloadable files such as invoices, notices, reports, or certificates.
+For example, in my project, the user edited content in TinyMCE (HTML editor), and we converted that HTML into a PDF using an HTML2PDF library like html-pdf or puppeteer.
+
+Your own project:
+
+✔ Static notice → predefined HTML converted to PDF
+✔ Dynamic notice → user edits using TinyMCE → HTML generated → convert to PDF using HTML2PDF (Htmltopdf library)
+✔ Send PDF to customer / store in DB
+
+What is a Blob?
+If you don’t convert to blob → you cannot download or display the PDF.
+Without Blob — download won’t work
+
+Blob = Browser-friendly binary format
+Once data becomes a Blob, the browser can:
+Download, Preview
+
+Very simple explanation:
+✔ Server sends binary
+✔ Browser receives a stream
+✔ .blob() converts stream → file
+✔ That file is downloaded
+
+Step 1: Server sends PDF buffer
+res.send(buffer)
+
+Step 2: Fetch API receives a Response object
+
+Not the PDF yet.
+
+Step 3: Convert Response → Blob
+.then(res => res.blob())
+
+Step 4: Convert Blob → URL
+URL.createObjectURL(blob)
+
+Step 5: Trigger download
+
+The server sends the PDF as a binary buffer.
+Fetch receives it as a Response object.
+We convert it to a Blob because the browser can only display, preview, or download binary files when they are in Blob format.
+
+Disadvantages of html-pdf / html2pdf
+wkhtmltopdf only supports:
+
+HTML4
+Old CSS
+No flexbox
+No grid
+No transformations
+No animations
+No complex tables
+
+❌ So your generated PDFs will break when your HTML uses:
+Flex layouts
+Grid layouts
+CSS variables
+Modern Bootstrap/Material
+SVGs
+
+wkhtmltopdf cannot run JS before generating PDFs.
+
+So if your TinyMCE HTML contains:
+dynamic charts
+dynamic tables
+script-based styling
+
+❌ It will not work.
+❌ Data won't load.
+❌ Charts won't render.
+
 Puppeteer is used in my project to render dynamic HTML from TinyMCE and generate accurate PDF notices automatically using headless Chrome.
 Puppeteer runs in the headless.
 Headless = Browser runs without any visible UI (no Chrome window will open).
+
+Puppeteer = Headless Chrome
+Meaning: It renders your HTML exactly like a real browser.
+
+Supports 100% modern HTML/CSS
+Whatever you see in the browser
+→ EXACTLY the same in the PDF.
+
+Supports full JavaScript execution
+
+Used by:
+Netflix
+PayPal
+LinkedIn
+Big enterprise systems
+
+----------------------------------------------------------------------------------------
+
+1)TinyMCE → user edits content
+
+2)Html2Pdf (HTML → PDF service)
+Handles page breaks
+Handles tables split correctly
+Handles long content
+Handles headers & footers alignment
+Consistent margins
+
+3)Puppeteer
+Launches Chromium
+Loads a print-friendly HTML page
+Triggers Html2Pdf generation

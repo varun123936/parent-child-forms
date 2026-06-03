@@ -1,0 +1,289 @@
+Angular 15 features:
+
+1) Standalone Components (No need for NgModule!)
+   Earlier (Angular 14 and below)
+   You always needed an NgModule to declare a component:
+   Now in Angular 15
+   You can create components without NgModule (standalone)
+
+2) Image Optimization (NgOptimizedImage)
+   Helps improve image loading automatically.
+   Earlier
+   Just an <img> tag:
+   <img src="hero.jpg">
+   Now
+   Use optimized image directive:
+   <img ngSrc="hero.jpg" width="800" height="600" priority>
+   Why useful: Faster loading, better Lighthouse score.
+
+3) Improved Router with Standalone Setup
+   Earlier
+   Router required an NgModule:
+   Now
+   Use router directly in main.ts:
+   Why useful: Faster bootstrapping, simpler app structure.
+Before Angular 15: Routing required an AppRoutingModule (or similar NgModule). You had to declare routes inside a module and import it into AppModule. This added boilerplate.
+After Angular 15 (Standalone Setup): Angular introduced standalone APIs. You can configure the router directly in main.ts using provideRouter().
+No need for a routing module. Routes can lazy-load standalone components directly with loadComponent.
+
+👉 The router became simpler, more modular, and less dependent on NgM
+
+5) Improved Performance & Build Speed
+   Faster routing
+   Smaller bundle sizes: Standalone components remove the need for NgModules.
+   Better tree-shaking
+
+
+Angular 16 features
+
+1) Signals - Reactive State management
+     -> Signals track and react to changes automatically(no RXJS needed)
+     -> Signals improve reactivity and performance.
+Before Angular 16, component reactivity was based on:
+
+Zone.js (for change detection),
+RxJS observables / Subjects, and
+The AsyncPipe in templates.
+
+How it works
+
+BehaviorSubject holds the counter value.
+AsyncPipe subscribes to it and updates the DOM.
+Zone.js triggers change detection across the entire component tree after each async event (like button click), to detect changes and re-render relevant parts.
+
+With signals Angular automatically tracks dependencies.
+
+2)Required Inputs & improved @Input decorator
+   You can now mark inputs as required.
+   If you forgot to bind input property to parant selector, angular throws an error.
+
+3)destroyRef is included
+
+4)Simplified Standalone APIs: build apps without NgModules. Fully Standalone.
+
+5)effect: Whenever these reactive values change, do something. React to signal changes
+
+6)Introduced hydration (developer preview): instead of re-rendering, Angular reuses server-rendered DOM → faster startup.
+
+
+Angular 17 features
+
+1) New Control flow: Angular 17 introduces a new block-based control flow syntax:
+@if, @for, @switch.
+
+Benefits
+Faster rendering
+More readable
+No need for <ng-template>
+
+2)New @for Loop (Better than ngFor)
+
+3)Deferrable Views — @defer: used to lazily load components or template blocks to improve performance by delaying their loading.
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+1. Core Angular Expertise (Must Be Strong)
+
+A 4-year Angular developer should be very comfortable with:
+
+✅ Angular Fundamentals
+
+Components, Modules, Decorators
+
+Data Binding (Interpolation, Property, Event, Two-way)
+
+Directives (Structural & Attribute)
+
+Pipes (Built-in + Custom)
+
+Lifecycle Hooks
+
+ViewEncapsulation
+
+Change Detection Strategy
+
+✅ TypeScript (Very Strong)
+
+Interfaces
+
+Generics
+
+Enums
+
+Utility types
+
+Advanced typing
+
+Async/Await
+
+ES6+ concepts
+
+👉 At 4 years, weak TypeScript = red flag.
+
+🔹 2. Advanced Angular Concepts (Should Be Confident)
+✅ RxJS (Must be Strong)
+
+Observables vs Promises
+
+Subjects (BehaviorSubject, ReplaySubject)
+
+Operators (map, switchMap, mergeMap, concatMap, forkJoin, combineLatest, debounceTime, etc.)
+
+Error handling
+
+Memory leak handling (unsubscribe patterns)
+
+Reactive state handling
+
+If someone struggles with RxJS after 4 years → experience may be shallow.
+
+✅ Forms
+
+Template-driven forms
+
+Reactive forms (must be strong)
+
+Custom validators
+
+Async validators
+
+Dynamic forms
+
+✅ Routing
+
+Lazy loading
+
+Route guards
+
+Resolvers
+
+Child routes
+
+Route reuse strategy (basic idea)
+
+🔹 3. Architecture & Real Project Exposure (Very Important)
+
+A 4-year developer should:
+
+Design feature modules
+
+Implement lazy loading
+
+Handle role-based authentication
+
+Structure large apps properly
+
+Follow scalable folder structure
+
+Implement reusable components
+
+Create shared libraries
+
+Understand state management
+
+🔹 4. State Management (At Least One)
+
+They should have hands-on experience in:
+
+NgRx (Store, Effects, Actions, Reducers, Selectors)
+OR
+
+BehaviorSubject-based state
+OR
+
+Signals (Angular 16+)
+
+If they have never worked with any state management → experience is limited.
+
+🔹 5. Performance Optimization (Expected at 4 Years)
+
+They should know:
+
+OnPush change detection
+
+trackBy in ngFor
+
+Lazy loading modules
+
+Pure pipes
+
+Avoiding unnecessary subscriptions
+
+Bundle optimization basics
+
+Code splitting
+
+🔹 6. Testing Knowledge
+
+At least:
+
+Unit testing with Jasmine / Karma
+
+Component testing
+
+Service testing
+
+Mocking HTTP calls
+
+Bonus:
+
+Jest
+
+Cypress
+
+E2E testing
+
+🔹 7. API & Backend Integration
+
+REST API integration
+
+HTTP interceptors
+
+Token-based authentication (JWT)
+
+Error handling globally
+
+File uploads/downloads
+
+🔹 8. DevOps & Real World Skills
+
+Should have worked with:
+
+Git (advanced usage)
+
+CI/CD basics
+
+Environment configuration
+
+Production builds
+
+Debugging production issues
+
+🔹 9. Soft Skills (Very Important at 4 Years)
+
+At this level, they should:
+
+Review others’ code
+
+Guide junior developers
+
+Estimate tasks properly
+
+Understand requirements independently
+
+Suggest architecture improvements
+
+🔥 What They Should Excel At
+
+At 4 years, they should excel in:
+
+✔ Writing clean, scalable Angular code
+✔ Handling complex forms
+✔ RxJS and async data flow
+✔ Application architecture
+✔ Debugging tough issues
+✔ Performance optimization
+
+---------------------------------------------------------------------------------------------------------------------------------------

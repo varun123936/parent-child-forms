@@ -1,0 +1,94 @@
+If you want, I can generate a detailed list of live job links from LinkedIn/Naukri with roles that match your exact skills and region. Just tell me:
+➡️ “Fetch latest live listings for my stack.”
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+If you are the consultancy of Devops role OK now you have to return one tabular format of Devops jobs in Hyderabad city The salary based around 3 to 5 LPA to return two days of job vacancy all the job portals like Linkedin Naukri High rest higher glass Door Apana other with proper job links
+
+If you are the consultancy of Node js Angular AWS role OK now you have to return one tabular format of Node js Angular AWS jobs in Hyderabad city The salary based around above 6 LPA to return two days of job vacancy all the job portals like Linkedin Naukri High rest higher glass Door Apana other with proper job links
+
+If you are the consultancy of Node js Angular AWS role OK now you have to return one tabular format of Node js Angular AWS jobs in Hyderabad city The salary based around above 6 LPA to return two days of job vacancy all the job portals like Linkedin Naukri High rest higher glass Door Apana other with proper job links
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Act as a senior interviewer and mentor.
+
+I am preparing for interviews with 4 years of experience in <TECHNOLOGY>.
+
+Provide a COMPLETE interview preparation guide that covers EVERYTHING that can be asked, without missing anything.
+
+Requirements:
+1. Start from fundamentals but quickly move to real-time project usage.
+2. Cover ALL important topics with:
+   - clear explanation
+   - real-world analogy
+   - real project scenarios
+3. Include scenario-based questions (how things fail in production).
+4. Include debugging questions and how to approach them.
+5. Include decision-making questions (why use this over alternatives).
+6. Include common mistakes made by 3–4 year developers.
+7. Include interview coding questions (easy → medium → hard).
+8. Include machine coding round expectations.
+9. Include architecture / design questions relevant to <TECHNOLOGY>.
+10. Include performance optimization topics.
+11. Include security-related questions if applicable.
+12. Include frequently asked "trap" questions with correct answers.
+13. Explain how to answer each topic confidently in interviews.
+14. Structure the content in a logical order so I can study step-by-step.
+
+Explain everything in simple language so I can re-explain it in interviews.
+
+Assume I have real project experience, not a fresher.
+
+Do NOT give shallow explanations.
+Think deeply like an interviewer and cover everything needed to clear interviews.
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+For Scenario Focus
+Now give ONLY real-world scenario based questions that are asked for 4-year experience, with expected answers.
+
+scenerio: lets take example of amazon where i filtered to get products i want to share this to my friend so that he can see the products which i filtered. How to handle this in angular
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🔹 For Coding Rounds
+Now give interview coding questions that are commonly asked, including edge cases and what interviewer evaluates.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+🔹 For Weak Areas
+Now deep dive ONLY into performance and memory leak related interview questions
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Example Prompt for You (Angular + AWS)
+Code
+I am preparing for an interview as a Full Stack Developer with 4 years of experience. 
+I want a complete preparation guide for Angular and AWS. 
+
+Please cover:
+1. Angular fundamentals (components, services, RxJS, forms, routing).
+2. Advanced Angular topics (standalone components, performance optimization, state management).
+3. AWS fundamentals (EC2, S3, IAM, VPC).
+4. Advanced AWS topics (ALB, ASG, IAM policy design, scaling, troubleshooting).
+5. Scenario-based questions (debugging Angular errors, fixing AWS health check failures, designing scalable architecture).
+6. Common interview questions with answers.
+7. Hands-on tasks or mini-projects I should practice.
+8. Best practices and pitfalls to avoid.
+9. How to explain these topics clearly in interviews.
+
+
+I am preparing for an interview as a [role: e.g., DevOps Engineer / Backend Developer / Frontend Developer] with 4 years of experience. 
+I want a complete preparation guide for [technology: e.g., AWS, Angular, Node.js, Python for DevOps]. 
+
+Please cover:
+1. Core concepts and fundamentals I must know.
+2. Advanced topics expected at 4 years of experience.
+3. Scenario-based and real-world problem questions (e.g., debugging, architecture, troubleshooting).
+4. Common interview questions with answers.
+5. Hands-on tasks or mini-projects I should practice.
+6. Best practices and pitfalls to avoid.
+7. How to explain these topics clearly in interviews.
+
+Make sure the coverage is exhaustive, without leaving out any important topic that interviewers usually ask for this role and experience level.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

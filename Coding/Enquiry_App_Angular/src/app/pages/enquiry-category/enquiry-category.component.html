@@ -1,0 +1,77 @@
+<section class="container py-4">
+  <h1 class="h3 mb-3">Enquiry Categories</h1>
+
+  <div *ngIf="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="h5 mb-3">{{ editingCategoryId ? 'Update Category' : 'Create Category' }}</h2>
+
+          <form [formGroup]="categoryForm" (ngSubmit)="submit()" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="categoryName">Category Name</label>
+              <input
+                id="categoryName"
+                class="form-control"
+                formControlName="categoryName"
+                [class.is-invalid]="categoryForm.controls.categoryName.invalid && categoryForm.controls.categoryName.touched"
+              />
+              <div class="invalid-feedback">Category name is required.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="description">Description</label>
+              <textarea id="description" rows="3" class="form-control" formControlName="description"></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Saving...' : (editingCategoryId ? 'Update' : 'Create') }}
+              </button>
+              <button type="button" class="btn btn-outline-secondary" *ngIf="editingCategoryId" (click)="cancelEdit()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+          <div *ngIf="isLoading" class="p-3 text-muted">Loading categories...</div>
+          <div *ngIf="!isLoading && categories.length === 0" class="p-3 text-muted">No categories found.</div>
+
+          <div class="table-responsive" *ngIf="!isLoading && categories.length > 0">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let category of categories">
+                  <td>#{{ getCategoryId(category) }}</td>
+                  <td>{{ getCategoryName(category) }}</td>
+                  <td>{{ category.description || '-' }}</td>
+                  <td>
+                    <div class="d-flex justify-content-end gap-2">
+                      <button type="button" class="btn btn-sm btn-outline-primary" (click)="editCategory(category)">Edit</button>
+                      <button type="button" class="btn btn-sm btn-outline-danger" (click)="deleteCategory(category)">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

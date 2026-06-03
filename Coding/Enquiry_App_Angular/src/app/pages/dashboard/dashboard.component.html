@@ -1,0 +1,69 @@
+<section class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">Dashboard</h1>
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary btn-sm" routerLink="/submit-enquiry">New Enquiry</a>
+      <a class="btn btn-outline-primary btn-sm" routerLink="/enquiry-list">View All Enquiries</a>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body">
+          <p class="text-muted mb-1">Total Enquiries</p>
+          <h2 class="mb-0">{{ enquiryCount }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body">
+          <p class="text-muted mb-1">Categories</p>
+          <h2 class="mb-0">{{ categoryCount }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card h-100 shadow-sm border-0">
+        <div class="card-body">
+          <p class="text-muted mb-1">Statuses</p>
+          <h2 class="mb-0">{{ statusCount }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h2 class="h5 mb-3">Recent Enquiries</h2>
+
+      <div *ngIf="isLoading" class="text-muted">Loading dashboard data...</div>
+
+      <div *ngIf="!isLoading && recentEnquiries.length === 0" class="text-muted">
+        No enquiries found.
+      </div>
+
+      <div class="table-responsive" *ngIf="!isLoading && recentEnquiries.length > 0">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let enquiry of recentEnquiries">
+              <td>#{{ getEnquiryId(enquiry) }}</td>
+              <td>{{ getEnquiryTitle(enquiry) }}</td>
+              <td>{{ getEnquiryStatus(enquiry) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

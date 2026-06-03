@@ -1,0 +1,36 @@
+<div [formGroup]="form()">
+  <ng-container [ngSwitch]="config().type">
+    <ng-container *ngSwitchCase="'text'">
+      <label [attr.for]="config().name">{{ config().label }}</label>
+      <input [id]="config().name" type="text" [formControlName]="config().name" />
+    </ng-container>
+
+    <label *ngSwitchCase="'checkbox'">
+      <input [id]="config().name" type="checkbox" [formControlName]="config().name" />
+      {{ config().label }}
+    </label>
+
+    <ng-container *ngSwitchCase="'textarea'">
+      <label [attr.for]="config().name">{{ config().label }}</label>
+      <textarea [id]="config().name" rows="4" [formControlName]="config().name"></textarea>
+    </ng-container>
+
+    <ng-container *ngSwitchCase="'select'">
+      <label [attr.for]="config().name">{{ config().label }}</label>
+      <select [id]="config().name" [formControlName]="config().name">
+        <option value="">-- Select an option --</option>
+        <option *ngFor="let option of config().options ?? []; trackBy: trackByOptionValue" [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </ng-container>
+
+    <fieldset *ngSwitchCase="'radio'">
+      <legend>{{ config().label }}</legend>
+      <label *ngFor="let option of config().options ?? []; trackBy: trackByOptionValue">
+        <input type="radio" [formControlName]="config().name" [value]="option.value" />
+        {{ option.label }}
+      </label>
+    </fieldset>
+  </ng-container>
+</div>

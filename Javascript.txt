@@ -1,0 +1,939 @@
+preventDefault() stops the browser’s default action for an event (like stopping a link from navigating or a form from submitting).
+stopPropagation() stops the event from bubbling up to parent elements (so only the current element handles it).
+
+how to create service in node js
+how to implement routing
+what is npm and nvm
+what is cluster and worker threads
+when to use cluster and worker threads
+what is async and await
+How to perform testing in node js
+what are core modules in node js that is for any real time application
+what are things that will be there folder structure for node js realtime project
+How to secure to node app
+How does node js handle multiple cpu cores
+Explain the event loop phases in node js
+Promise.all
+What happens when you call require() multiple times for the same module
+A)Node js caches the module after first require
+  Subsequent calls return the cached instance instead of reloading it.
+Diff b/w process.nextTick and setImmediate
+How does node js prevent blocking operations in a single threaded environment
+State management in node js
+Have optimize the performance of node js like getting the response very faster.
+
+1. EVENT LOOP — What tasks does it handle?
+A)Event loop handles non-blocking, asynchronous tasks that are not heavy.
+Event Loop Handles:
+Timers (setTimeout, setInterval)
+Promises / async-await
+Network I/O (HTTP requests)
+Database queries
+Stream events
+Process.nextTick()
+setImmediate()
+Callbacks after async tasks
+
+api, challenges, interested back or front, datavbase, cloud, ai exp,
+
+2. THREAD POOL — What tasks does it handle?
+A)Thread pool handles slow, blocking, CPU-heavy tasks.
+Thread Pool Handles:
+File System operations (fs)
+Crypto (bcrypt, pbkdf2, scrypt, RSA)
+Compression (gzip, deflate)
+Some DNS operations (dns.lookup)
+TLS/HTTPS heavy crypto
+
+| Component       | Handles                                          | Type of Work                         | Blocks Main Thread?               |
+| --------------- | ------------------------------------------------ | ------------------------------------ | --------------------------------- |
+| **Event Loop**  | Timers, Promises, Callbacks, Network I/O         | **Light, Fast, Non-Blocking**        | ❌ No                              |
+| **Thread Pool** | File operations, Crypto, Compression, DNS.lookup | **Heavy, Blocking, CPU or OS-bound** | ❌ No (runs in background threads) |
+
+
+-1)what is cluster and worker threads?
+A)worker threads allow node js to run CPU-intensive tasks in parrellel without blocking the main thread. 
+  A cluster allows Node.js to create multiple processes (called workers) that can run in parallel, each on a different CPU core.
+  Node.js runs on a single CPU core by default. Clustering lets you scale your application to use all available cores, improving performance for high-traffic applications.
+
+Cluster
+
+✔ Uses multiple CPU cores
+✔ Creates multiple Node.js processes
+✔ Best for handling more network requests
+
+Worker Threads
+
+✔ Runs JavaScript in background threads
+✔ Best for CPU heavy calculations
+
+Use Async for tasks that involve waiting (like reading files or calling APIs).
+Use Worker Threads for tasks that involve heavy computation (like processing large data or doing math).
+
+What is Node.js process?
+A Node.js process is a running instance of your JavaScript application, with its own memory, event loop, thread pool, V8 engine, and execution environment. It runs independently inside the operating system and executes your code until all tasks are complete.
+
+Thread Pool cannot execute heavy JavaScript code. It can only run async system-level tasks.
+Worker Threads are needed to run CPU-heavy JavaScript code in parallel without blocking the event loop.
+Thread Pool = async background operations
+Worker Threads = parallel JavaScript execution
+
+// worker.js
+const { parentPort } = require('worker_threads');
+
+let sum = 0;
+for (let i = 0; i < 2_000_000_000; i++) sum += i;
+
+parentPort.postMessage(sum);
+
+// main.js
+const { Worker } = require('worker_threads');
+
+console.log("Starting heavy work...");
+
+const worker = new Worker("./worker.js");
+
+worker.on("message", result => {
+  console.log("Result:", result);
+});
+
+Why do we need Cluster when we already have Worker Threads?
+A)Worker Threads = Run heavy CPU JavaScript in parallel inside ONE Node process.
+Cluster = Run MULTIPLE Node processes to use ALL CPU cores.
+
+Example Where Worker Threads FAIL
+
+A Node.js backend with:
+
+1,000 incoming API requests per second
+Heavy CPU logic
+
+Worker threads cannot help with concurrency of API requests.
+Because worker threads still belong to the same single Node process.
+
+Cluster divides traffic between processes:
+uses all CPU cores to serve requests.
+
+Worker threads improve performance of CPU-heavy JavaScript inside one Node process.
+Cluster is required to scale the application across multiple CPU cores, increase request throughput, and improve reliability.
+
+uncaughtException: Happens when an error is thrown but NOT caught anywhere in synchronous code.
+unhandledRejection: Happens when a Promise is rejected and no .catch() is attached.
+
+process.exit(0) ✅ — Successful exit
+process.exit(1) ❌ — Failure exit
+
+What is Graceful Shutdown?
+👉 Graceful shutdown means stopping an application safely by:
+Finishing ongoing requests
+Closing DB connections
+Cleaning up resources
+before the app exits
+
+Graceful shutdown in Node.js ensures the application stops accepting new requests, completes ongoing work, releases resources, and exits cleanly, minimizing downtime during restarts or deployments.
+
+SIGINT is sent when a user interrupts a process (Ctrl+C), while SIGTERM is sent by the system(PM2) to request a graceful shutdown, commonly used in production environments.
+To shutdown gracefully we need SIGTERM.
+
+1)What is the difference between var, let, and const?
+A)var has function scope and can be re-declared and updated.
+let has block scope and can be updated but not re-declared in the same scope.
+const has block scope and cannot be updated or re-declared; it must be initialized at declaration.
+
+2)How javascript works and executed?
+A)Everything in javascript happens inside execution context.
+  Execution context has two component
+ 1)memory component[variable environment] 
+-This is the place where all variables and functions are stored as key value pairs. eg-{key: value ||  n:2;} 
+
+ 2)code component[Thread of execution]
+-This is the place where code is executed one line at a time
+
+Note-
+*JavaScript is a synchronous single-threaded language
+
+-Single threaded means JavaScript can execute once command at a time
+-Synchronous single-threaded that means JavaScript can execute one command at a time in a specific order.
+
+3)Types of execution contexts?
+A)Global Execution Context: Created when the JavaScript engine starts, and it represents the global environment. All global code runs in this context.
+Function Execution Context: Created whenever a function is invoked. It contains the function’s scope, including variables and parameters.
+Eval Execution Context: Created when using eval() to execute code, though it's not commonly used in modern JavaScript.
+
+4)How JavaScript code is executed?
+A)1. When JavaScript code is executed, Execution Context is created and it is called Global Execution Context.
+2. JavaScript program is executed in TWO PHASES inside Execution Context
+  a. MEMORY ALLOCATION PHASE - JavaScript program goes throughout the program and allocate memory of Variables and Functions declared in program.
+  b. CODE EXECUTION PHASE -  JavaScript program now goes throughout the code line by line and execute the code. 
+3. A Function is invoked when it is called and it acts as another MINI PROGRAM and creates its own Execution Context.
+4. Returns keyword return the Control back to the PREVIOUS Execution-Context where the Function is called and Execution Context of the Function is DELETED.
+5. CALL STACK maintains the ORDER of execution of Execution Contexts. It CREATES Execution Context whenever a Program starts or a Function is invoked and it pops out the Execution Context when a Function or Program ENDS.
+
+5)What is hoisting?
+A)1. Hoisting in JavaScript is a process in which all the Variables, Functions and Class defination are declared BEFORE execution of the code 
+3. Variables are initialised to UNDEFINED when they are declared and Function defination is stored AS IT IS.
+4. They are declared in Memory Allocation Phase in the Memory Component of Execution Context, so we can use them even BEFORE they are declared.
+5. UNDEFINED means Variable has been declared but value is not ASSIGNED but NOT DEFINED means Variables is NOT DECLARED.
+6. When we assign Variable to a Function defination, we CAN NOT call this Variable as Function BEFORE declaration as it will behave as Variable with UNDEFINED value.
+
+6)Key Differences Between var and let with Respect to Hoisting
+Declaration Hoisting:
+
+var: The declaration is hoisted, but the assignment is not. The variable is initialized to undefined until the assignment is executed.
+let: The declaration is hoisted, but it remains uninitialized until the code reaches the let declaration. Accessing it before the declaration results in a ReferenceError.
+Temporal Dead Zone (TDZ):- Accessing them before their declaration results in a ReferenceError. This is known as the "temporal dead zone."
+
+var: There is no TDZ. The variable is accessible with the value undefined before the initialization line.
+let: There is a TDZ from the start of the block until the let declaration is processed. Accessing the variable in this period results in a ReferenceError.
+Scope:
+
+var: Function-scoped or globally scoped if declared outside of functions.
+let: Block-scoped, meaning it is limited to the block, statement, or expression where it is defined.
+Summary
+var declarations are hoisted to the top of their scope and initialized with undefined. Accessing the variable before its initialization results in undefined.
+let declarations are also hoisted, but they are not initialized until the code execution reaches the declaration. Accessing a let variable before its declaration results in a ReferenceError due to the temporal dead zone.
+
+7)what is Lexical environment? lexical means where code is physically present 
+A)Lexical environment = EC's Local Memory + Reference to Lexical Environment of its parent.
+
+7)What is lexical scoping?
+A)Inner functions have access to variables in their parent function based on where they are written in code, not where they are called.
+  closureExample → innerFunction + [[Closure: { outerVariable: "Hello" }]]
+
+8)What is scope chain?
+A)1. Scope of a variable is directly dependent on the lexical environment.
+2. Whenever an execution context is created, a lexical environment is created. Lexical environment is the local memory along with the lexical environment of its parent. Lexical as a term means in hierarchy or in sequence.
+3. Having the reference of parent's lexical environment means, the child or the local function can access all the variables and functions defined in the memory space of its lexical parent.
+4. The JS engine first searches for a variable in the current local memory space, if its not found here it searches for the variable in the lexical environment of its parent, and if its still not found, then it searches that variable in the subsequent lexical environments, and the sequence goes on until the variable is found in some lexical environment or the lexical environment becomes NULL.
+5. The mechanism of searching variables in the subsequent lexical environments is known as Scope Chain. If a variable is not found anywhere, then we say that the variable is not present in the scope chain.
+If a variable isn’t found in the current scope, JavaScript goes up to the outer scope — like climbing a ladder — until it finds the variable or reaches the global scope.
+
+9)Certainly! Here's an example that demonstrates how the call stack, event loop, task queue, and microtask queue work together in JavaScript. This example includes various asynchronous operations, such as setTimeout, Promise, and console.log, to illustrate the interaction between these components.
+
+Example Code
+javascript
+Copy code
+console.log('Start'); // 1
+
+setTimeout(function() {
+    console.log('Timeout Callback'); // 5
+}, 0);
+
+Promise.resolve()
+    .then(function() {
+        console.log('Promise Callback 1'); // 3
+        return Promise.resolve();
+    })
+    .then(function() {
+        console.log('Promise Callback 2'); // 4
+    });
+
+console.log('End'); // 2
+
+10)What is closure?
+A)A closure in JavaScript is a powerful and fundamental concept that allows a function to retain access to variables from its lexical scope even after the function has finished executing. Closures are created whenever a function is defined within another function, and they allow the inner function to access the outer function’s variables.
+                                              OR
+A closure gives access to all the variables of it's parent function even after the that parent function has returned or executed. The function keeps a refernce to it's outer scope which preserves the scope chain throughout the time
+
+
+11)Map,Filter,Reduce?
+A)-> map() creates a new array from calling a function for every array element.
+                   Transforms each element, returns new array.
+  -> filter() method is used to create a new array with all elements that pass a certain condition specified by a provided function.
+                     Returns elements that match condition.
+  -> reduce() method in JavaScript is used to reduce the array to a single value.
+  -> find(): Returns first element matching condition.
+
+12)Difference between map,filter and reduce?
+A)In map, we can't manipulate the size of the array
+  In filter, We can manipulate the size of the array based on condition
+  In reduce, we are converting the array of values to a single value
+
+13)forEach?
+A)forEach() method is used to iterate over an array and execute a provided function on each element of the array.
+
+1.  What is Function Statement ?
+A.  A normal function that we create using Naming convention. & By this we can do the Hoisting.
+      For Ex  -  function xyz(){
+                            console.log("Function Statement");
+                       }
+
+2.  What is Function Expression ?
+A.  When we assign a function into a variable that is Function Expression. & We can not do Hoisting by this becz it acts like variable.
+      For Ex - var a = function(){
+                            console.log("Function Expression");
+                    }
+
+3.  What is Anonymous Function ?
+A.  A Function without the name is known as Anonymous Function. & It is used in a place where function are treated as value.
+      For Ex - function(){
+                     }
+
+4.  What is Named Function Expression ?
+A.  A Named Function Expression is a function expression with a name.
+    The name is only available inside the function itself and is mainly used for debugging and recursion.
+    It is not hoisted like function declarations.
+      For Ex - var a = function xyx(){
+                            console.log("Names Function Expression");
+                     }
+
+5.  Difference b/w Parameters and Arguments ?
+A.  When we creating a function  & put some variabels in this ( ) that is our Parameters.
+       For Ex - function ab( param1, param2 ){
+                              console.log("
+                      }
+       & When we call this function & pass a variabel in this ( ) that is our Arguments
+       For Ex - ab( 4, 5 );
+
+6.  What is First Class Function Or First class citizens?
+A.   The Ability of use function as value,
+*     Can be passed as an Argument,
+*     Can be executed inside a closured function &
+*     Can be taken as return form.
+       For Ex - var b = function(param){
+                             return function xyz(){
+                                     console.log(" F C F ");
+                             }
+                     } 
+
+7. Function are heart of JS. They are called first class citizens or first class functions because they have the ability to be stored in the variables, passed as parameters and arguments. They can also be returned in the function.
+
+14Q)What is callback function?
+A)1. Function that is passed on as argument to another function is called callback function.
+2. setTimeout helps turn JS which is sinhlethreaded and synchronous into asynchronous.
+3. Event listeners can also invoke closures with scope.
+4. Event listeners consume a lot of memory which can potentially slow down the website therefore it is good practice to remove if it is not used.
+
+15)Event Loop?
+A)1. Browser has superpowers that are lent to JS engine to execute some tasks, these superpowers include web API's such as console, location, DOM API, setTimeout, fetch, local storage.
+2. Callback functions and event handers are first stored in Web API environment and then transferred to callback queue.
+3. Promises and mutation observer are stored in API environment and then transferred to microtask queue.
+4. Event loop continuously observes call stack and when it is empty it transfers task to call stack.
+5. Micro task is given priority over callback tasks.
+6. Too many micro tasks generated can cause Starvation (nit giving time to callback tasks to execute).
+
+1)What is encapsulation?
+A)In JavaScript, encapsulation is a concept that involves wrapping data and methods in a container, typically an object, 
+to hide the implementation details and expose only the necessary information to the outside world
+
+2)what is node js?
+A)Node js is an open source,cross platform and backend javascrIPT runtime environment that runs on javascript v8 engine and executes javascript code 
+outside web browser.
+
+It executes javascript outside web browser because of V8 engine which is written in C++.
+
+3)why node js?
+A)->Node js uses asynchronous and event driven server. All API's of node js are non blocking. Node js based server doesn't wait for the api to return data rather it registers a callback
+    function and moves to the next api and that callback function will be called when previous api returns data.
+  ->Node js uses single threaded(less memory and more economical) but highly scalable.
+
+Node js is non blocking because of libuv library which is written in C.
+
+4)Where node js is used?
+A)Node js is used for building real time aplications such as 
+  ->chat applications
+  ->streaming services
+  ->online games
+
+4)What is libuv?
+A)libuv is part of Node.js’s core, written in C, that handles event loop and asynchronous I/O across all operating systems.
+Let’s simplify this step by step 👇
+
+1️⃣ “libuv is part of Node.js’s core”
+
+This means libuv is built inside Node.js — not a plugin or separate install.
+
+When you download Node.js, libuv is already included.
+
+Node.js depends on it to run asynchronous tasks (like file reading, networking, etc.).
+
+💬 Example:
+When you use code like:
+
+fs.readFile('file.txt', callback);
+
+
+→ Node internally calls libuv to perform that read operation behind the scenes.
+
+2️⃣ “written in C”
+
+libuv is a C language library (not JavaScript).
+
+Why C?
+Because C is fast, close to the operating system, and can directly call system-level APIs (like file systems, sockets, threads).
+
+Node.js (written partly in C++) uses this library to talk to your computer’s OS.
+
+💬 So:
+Your JavaScript → Node C++ layer → libuv (C code) → Operating System
+
+3️⃣ “handles event loop”
+
+The event loop is the heart of Node.js’s asynchronous behavior.
+
+It’s a continuous loop that:
+
+Watches for new events (like file finished reading, HTTP request arrived)
+
+Executes the corresponding callback functions when those events happen
+
+💬 Example:
+
+setTimeout(() => console.log('done'), 1000);
+
+
+The event loop (managed by libuv) waits for 1 second, then executes your callback.
+
+4️⃣ “and asynchronous I/O”
+
+Asynchronous I/O (Input/Output) means Node.js can do other work while waiting for I/O operations (like reading a file or calling an API) to finish.
+
+Instead of blocking the main thread, it delegates I/O to libuv, which uses:
+
+OS-level non-blocking APIs
+
+A small thread pool for operations that can’t be async at the OS level
+
+💬 So your app can handle many tasks at once without getting stuck waiting.
+
+5)difference between node js and spring?
+A)Spring is a multi-threaded, it requires a thread for each request, and it becomes expensive as it requires many threads to achieve concurrency.
+  While mode js is a single threaded.
+
+6)What is event driven architecture?
+A)In an event driven application, there is generaly a main loop that listens for events and then triggers a callback function when one of the
+events are detected.
+
+7)what is event ?
+A)Event is an module in node js. Events are represented by object eventemitter thst emit named events.
+
+8)What is event emitter?
+A)Event emitter is an object that has two methods emit and on.The emit method is used emit event. the on method is used register an listener function that will be executed when the event is emitted.
+                                                              OR
+EventEmitter is a core Node.js module that allows your application to create, listen, and react to events, just like click events in the browser.
+
+Use once() instead of on() when event should fire only one time
+This automatically removes the listener after execution:
+
+Memory Leak:
+Event listeners cause memory leaks when they are never removed and keep references alive in the heap.
+To prevent leaks, use off() to remove listeners, use once() for one-time events, avoid registering listeners inside repeated calls, and clear closure references when necessary.
+
+9)what is event loop?
+A)->An event loop is a mechanism that allows node js to perform non blocking I/O operations
+  ->Event loop executes tasks from event queue when call stack is empty that is there is no ongoing task.
+
+10)What is call stack?
+A)It is a data structure that keep tracks of function calls.Whenever we call a function for its execution then it is pushing it to the stack.
+  Whenever execution is completed, the function is popped out of the stack.
+
+11)what are the modules you know in node js?
+A)http,events,fs,express,mongoose,body-parser
+    
+12)What is body-parser?
+A)It is a middleware module that parses request body of incoming http request and makes it available in request body.
+
+To handle JSON -> app.use(express.json())
+To handle Form Data -> app.use(express.urlencoded({ extended: true }))
+true → allows nested objects (uses qs library)
+false → simple parsing, no nested objects
+
+13)What is Multer?
+A)Multer is a middleware used to handle file uploads in Node.js when the client sends data as multipart/form-data.
+{
+  fieldname: 'file2',
+  originalname: 'Advanced Node Js.txt',
+  encoding: '7bit',
+  mimetype: 'text/plain',
+  destination: 'uploads/',
+  filename: 'c79fc06cd65e4c68c07eb6b16e124a72',
+  path: 'uploads\\c79fc06cd65e4c68c07eb6b16e124a72',
+  size: 7328
+}
+
+Multer is a middleware for Express that handles multipart/form-data requests.
+That format is used when you submit forms that include files (binary data like images, PDFs, videos) along with text fields.
+Multer’s job is to parse the incoming request, extract the file(s), and make them available in req.file or req.files.
+
+If you forget enctype="multipart/form-data":
+
+The file won’t be sent correctly.
+req.file will be undefined.
+Multer won’t be able to process the upload.
+
+Multer memoryStorage keeps files in RAM as Buffer objects instead of saving them to disk.
+It is used when we want to process files immediately or store them in external systems like databases or cloud services.
+
+What is upload.single('file')?
+A)upload.single('file') is a Multer middleware that tells Express:
+👉 “Capture ONE file from the request, from the form field with name file.”
+
+upload.array('photos', 5) -> To handle multiple files
+upload.fields([
+  { name: 'aadhar', maxCount: 1 },
+  { name: 'pan', maxCount: 1 }
+]) -> To handle file upload on multiple fields
+
+const upload = multer({ limits: { fieldSize: 25 * 1024 * 1024 } });
+fieldSize: 25 * 1024 * 1024 → limits the maximum size of non‑file form fields (like text inputs) to 25 MB.
+there’s no dest or storage configuration, so Multer defaults to memory storage. 
+That means uploaded files are kept in memory as Buffer objects instead of being written to disk.
+upload.any() → Multer middleware that accepts any number of files from any field name.
+After Multer runs:
+Uploaded files are available in req.files (an array of file objects).
+
+Saving HTML/PDF content to Oracle DB: 
+Routes like /saveData, /save-byte-pdf, /saveTemplate, /saveCntnData take req.files[0].buffer (the raw binary data of the uploaded file) 
+and insert it into Oracle tables (NOTICE_CONTENTS_SAVE, NOTICE_PDF_CONTENT, etc.).
+
+Multer is acting as the file upload handler for this app.
+
+It:
+Parses incoming multipart/form-data requests.
+Makes uploaded files available in memory (req.files[x].buffer).
+Passes those buffers to Oracle DB or other services for storage/processing.
+
+
+13)What is cors module?
+A)Cross Origin Resource Sharing is security feature implemented by web browsers to prevent web based attacks. 
+Cors is a mechanism that allows web pages to make requests to different domain. The purpose of this middleware is to add the neccessary headers
+to the HTTP responses sent by the application, to indicate that cross origin requests are allowed.
+
+14)What is express?
+A)Express is an back end web application framework for node js. It is designed for building web applications and apis.
+  You can assume express as a layer built on the top of node js that helps to manage a server and routes.
+                                       OR
+  Express is used to build web applications and APIs quickly and easily.
+Features of Express:
+1) Routing:- It allows you to define routes for your web application based on URLs and HTTP methods (GET, POST, etc.).
+2) Middleware Management: Express enables the easy integration of middleware to handle tasks such as logging, request parsing, authentication, etc.
+
+Express.js is a lightweight web framework for Node.js used to build APIs and web applications easily.
+
+Node.js by default does NOT know how to:
+
+Handle routes (/login, /users, /products)
+Parse JSON bodies
+Handle form submissions
+Serve HTML pages(Serve Static Files)
+Manage middleware
+Handle errors properly
+
+Express adds all these missing features.
+
+15)what is express.static()?
+A)express.static() is middleware that serves static files such as HTML, CSS, images, and JavaScript from a folder. 
+When you write app.use(express.static('public')), Express treats the public directory as the root for all static assets, 
+allowing the browser to access them directly without any custom routes.
+
+15)What is Rest Api?
+A)REST(Representational State tranfer) is an architectural style for building web services
+
+16)What is the purpose of Rest Api?
+A)the purpose of Rest Api is to provide a way for clients to interact with resources on a server.
+
+17)What is middleware?
+A)Middleware comes in between request and bussiness logic.It is mailnly used to capture logs, routing and authentication.
+They are two types of middlewares:
+->App level middleware: App level middleware are bound to an instance of express() by using app.use()
+->Router level middleware: It is bound to an instance of ecpress.Router() by using router.use()
+
+18)What is app.use()?
+A)It is a function that adds middleware to the application request processing pipeline.
+
+!9)What is callback function?
+A)It is a function which is passed as an argument to another function and this function will be called when a given task is completed.
+
+20)What is the disadvantage of callback?
+A)Callbacks can result callback hell or the pyramid of doom, making the code hard to read and maintain.
+
+21)How can you prevent callback hell?
+A)Callback hell can be prevented by using promises,async/await and events.
+
+22)What is promise?
+A)promise is an object that takes callback function as parameter, and that callback function contains two parameters resolve and reject. promise has three
+states pending, fullfiled and rejected. Resolve function will be called when a promise is fullfiled. Reject function will be called when a promise is rejected.
+                                                                     OR
+A Promise represents something that will finish in the future.
+
+| Type                   | Meaning              | Settles When   |
+| ---------------------- | -------------------- | -------------- |
+| `Promise.resolve()`    | immediately resolved | instantly      |
+| `Promise.reject()`     | immediately rejected | instantly      |
+| `Promise.all()`        | wait for all success | ALL succeed    |
+| `Promise.race()`       | first promise wins   | ANY settles    |
+| `Promise.allSettled()` | wait for all         | ALL settle     |
+| `Promise.any()`        | first success wins   | ANY success    |
+| `new Promise()`        | custom promise       | manual resolve |
+
+
+23)what is async/await?
+A)When function is defined with async keyword that function will become asyncronous function.
+Await keyword is placed infront of async promise based function to pause your code on that line untill the promise fullfills.
+
+24)What is synchronous and asynchronous in node js?
+A)Synchronous code executes one line at a time. Synchronous code is easy to understand and debug.
+  Asynchronous code executes multiple lines at a time. It prevents blocking. It is more complex to understand and debug.
+
+25)When to use promise and callback?
+A)Callbacks:
+  ->Use callbacks when you need to perform a single asynchronous operation,such as reading a file or making Http request.
+  Promises:
+  ->Use promise when you need to perform multiple asynchronous operations,such as making an Http request followed by reading a file. 
+
+26)What is promise.all([])?
+A)->Promise.All is a method that allows you to run multiple asynchronous operations or promises concurrently.
+  ->This method takes array of promises as input and returns a new promise.
+  ->This new promise will be fullfilled when all the promises in input array are fullfiled and it will be rejected if any of the promises in the array
+    are rejected
+
+When to Use Promise.all():
+Concurrent Operations: Use Promise.all() when you need to perform multiple asynchronous tasks concurrently and want to wait for all of them to finish.
+All-or-Nothing: If you need all operations to succeed before continuing, since Promise.all() fails fast (if one promise fails, the entire Promise.all() fails).
+
+26)What is promise.race()?
+A)Promise.race() returns the result of the first promise that settles (resolve or reject).
+
+Purpose: 
+Timeout for an API Request: Use Promise.race to stop a request if it takes too long.
+
+Promise.resolve()
+Creates a promise that immediately resolves with the given value.
+
+Promise.reject()
+Creates a promise that immediately rejects with the given error.
+
+🔵 Promise.all()
+Runs multiple promises in parallel and resolves only when all succeed (fails if any fail).
+
+🟣 Promise.race()
+Returns the result of the first promise that settles (resolve or reject).
+
+🟡 Promise.allSettled()
+Waits for all promises to finish and returns their status, regardless of success or failure.
+
+🟠 Promise.any()
+Returns the first promise that successfully resolves (ignores all rejections).
+Load Balancing: It Use whichever server responds first.
+
+🟤 new Promise()
+Creates a custom promise manually using resolve and reject.
+
+| Promise Type  | Real-Time Example                          |
+| ------------- | ------------------------------------------ |
+| resolve()     | return cached data                         |
+| reject()      | fail validation immediately                |
+| all()         | load multiple APIs in parallel             |
+| race()        | API timeout logic                          |
+| allSettled()  | image gallery (load all even if some fail) |
+| any()         | pick fastest server                        |
+| new Promise() | file upload / DB query simulation          |
+
+
+27)How can you fetch data from two different tables from a database?
+A)To fetch data from two different tables from a database at the same time in Node js,you can use the 'Promise.All()' method.
+
+28)What is setimeout?
+A)'setTimeout' is an built-in function in node js that allows you to execute a function after specified amount of time.
+
+29)What is first class function?
+A)It is a function that can be treated as value.
+
+30)What is hoisting?
+A)It means all variable declarations and function decalrations are moved to the top of the scope.
+
+31)what is var,let,const?
+A)->The variables which are declared with keyword var will have global scope.
+  ->The variables which are declared with keyword let will have block scope.
+  ->The variables which are declared with keyword const will have block scope but value cannot be changed.
+
+32)Hoisting in var and let?
+A)->The variables which are declared with keyword var are hoisted and are automatically initialized with a value of "undefined"
+  ->The variables which are declared with keyword let are also hoisted but are not automatically initialized. It will throw 'Reference Error'.
+
+33)What is spread operater?
+A)It allows us to spread the values of an array.
+Spread (...): Expands elements.
+
+34)What is rest parameter?
+A)It allows us to pass indefinite number of parameters to a function.
+Rest (...): Collects elements into an array.
+
+35)What is Higher Order Function?
+A)HOF are special category of functions that either accepts function as an argument or returns a functions as its result.
+
+36)Call by value and call by reference in javascript?
+A)Call by value: It means that changes made to the arguments within the function will not effect the original value of the argument outside the function.
+In Javascript, primitive types such as numbers, strings are passed by value.
+
+Call by reference: It means that changes made to the arguments within the function will effect the original value of the argument outside the function.
+In Javascript, objects and arrays are passed by reference.
+
+37)What is immediately invoked function(IIFE)?
+A)It's an anonymous function which gets invoked immediately. It prevents name collision.
+
+38)How can you make asynchronous code to synchronous?
+A)Converting asynchronous code to synchronous code can be usefull in certain situations,such as when you need to wait for a function to complete before
+continuining with rest of the program. You can use callback,promise and async/await.
+
+39)what is async.parallel?
+A)async.parallel, on the other hand, is used to execute a set of asynchronous functions in parallel, with all functions being called at the same time.
+ It also takes an array of functions as its argument, and a callback function that will be called once all the functions have completed.
+
+40)what is async.series?
+A)async.series is used to execute a series of asynchronous functions in order, with each function being called only when the previous function has completed.
+ It takes an array of functions as its argument, and a callback function that will be called once all the functions have completed.
+
+41)what is async.waterfall?
+A)async.waterfall takes an array of functions as its argument, where each function takes two arguments: a callback function and
+ a parameter representing the result of the previous function. 
+
+42)what is process in node js?
+A)process object is a global object, so it can be accessed from anywhere.
+Some of the most commonly used properties and methods of the process object include:
+
+process.argv: An array of command-line arguments passed to the Node.js process.
+process.env: An object containing the environment variables for the current process.
+process.exit(): A method that causes the Node.js process to exit with the given exit code.
+process.cwd(): A method that returns the current working directory of the Node.js process.
+process.on(): A method for registering event handlers for various events that can occur within a Node.js process.
+
+43)How to handle exceptions in node js?
+A)In Node.js, you can handle uncaught exceptions using the process.on('uncaughtException') event. This event is emitted when an
+ uncaught exception occurs in the Node.js process. You can use it to log the exception or perform any other desired action.
+
+44)Difference between asynchronous and non blocking?
+A)
+
+45)What is arrow function?
+A)Arrow functions have shorter syntax than regular function expressions. Arrow functions have implicit return statements. Arrow functions increase readability.
+
+46)What is window?
+A)window is a global object in browsers, not in Node.js.global variables declared with var become properties of the window object in a browser.
+
+47)what is promise.resolve?
+A)Promise.resolve() is a built-in method in Node.js that returns a new Promise object that is resolved with the provided value.
+
+48)can we change value of key in object which declared using const keyword?
+A)In JavaScript, when you declare an object using the const keyword, the reference to the object cannot be changed. 
+However, the properties of the object themselves can be changed.
+
+49)What is deconstructor?
+A)In JavaScript, a deconstructor is a syntax that allows you to extract values from arrays or objects into distinct variables.
+
+50)For loop types in javascript(for in and for of)?
+A)-> for...in is used to iterate over the keys (property names) of an object.
+  -> for...of is used to iterate over the values of an array 
+
+51)Map,Filter,Reduce?
+A)-> map() creates a new array from calling a function for every array element.
+  -> filter() method is used to create a new array with all elements that pass a certain condition specified by a provided function.
+  -> reduce() method in JavaScript is used to reduce the array to a single value.
+
+52)Difference between map,filter and reduce?
+A)In map, we can't manipulate the size of the array
+  In filter, We can manipulate the size of the array based on condition
+  In reduce, we are converting the array of values to a single value
+
+53)forEach?
+A)forEach() method is used to iterate over an array and execute a provided function on each element of the array.
+
+forEach() executes a function for each element but does NOT return anything.
+map() transforms each element and RETURNS a new array.
+
+54)Overloading supports or not?
+A) 
+
+55)how can you prevent from changing the values of properties of an object?
+A)The Object.freeze() method is used to freeze an object, which prevents any modifications to the object.
+Note that Object.freeze() only freezes the top-level properties of an object. If the object contains nested objects or arrays, those can still be modified.
+
+56)What is closure?
+A)When a function is defined inside another function,the inner function has access to the outer function variables and methods, even after the outer
+function has returned.
+
+57)What is the purpose of closure?
+A)
+
+58)error first callback function?
+A) It's a convention where the first argument passed to the callback function is an error object, 
+followed by any other arguments for the successful result of the operation. 
+
+59)Difference between dependency and dev dependency?
+A)-> Development or "devDependency" - These are dependencies that are only needed during development or for running tests. 
+They are not required for the actual operation of the project and are typically not installed when the project is deployed.
+-> "dependencies" : Packages required by your application in production.
+These are dependencies that your code actually requires to run. They are typically listed in the package.json file and are installed when the project is installed.
+
+60)What is logger in node js?
+A)A logger is a module that helps in logging messages,errors and other relavant information during execution of an application.
+Winston package is used. Transport is basically telling winston where this logs to be shown
+
+61)Diff b/w express and axios?
+A)Axios is a promise-based HTTP client for the browser and Node.js.
+Key Differences:
+Role:
+
+Express: Used to build and define server-side routes/endpoints.
+Axios: Used to make HTTP requests from a client to a server or external API.
+Location in the Stack:
+
+Express: Runs on the server. It defines what your server should do when a request is made to a specific endpoint.
+Axios: Can run on both the client (in a browser) or server (in a Node.js script). It's used to communicate with servers.
+Typical Use Case:
+
+Express: Used to build the back-end of an application (API endpoints).
+Axios: Used to interact with APIs, often calling the endpoints defined in an Express app.
+Interdependency:
+
+Express and Axios can work together. For example, an Express server might define an API route that Axios (running in a front-end app or another service) calls to fetch or send data.
+Summary:
+Express: Defines and handles the server-side API routes.
+Axios: Calls APIs, including those defined by Express, from the client-side or another service.
+
+The reduce() method in JavaScript is used to reduce an array to a single value by applying a function to each element of the array.
+
+62)Difference between req.param and req.query?
+A)
+
+63)What is body-parsing?
+A)
+
+64)What framework is used for javascript?
+A)Express js is framework for JavaScript. It simplifies the creation of large applications by providing many inbuilt and reusable libraries, classes, functions etc.
+
+65)What is single threaded programming? 
+A)Single-threaded programming means that a program executes one task at a time.
+
+67)What is synchronous programming?
+A) In a synchronous program, each task is performed one after the other, and program wait for each operation to complete before moving on to the next one.
+Order of execution is sequential.
+
+66)Node js is single threaded then how it can achieve asynchronous programming?
+
+68)What are events,event emitter,event queue,event loop and event driven?
+A)Event: signals that something has happened in a program.
+  Event emitter: Create or emit events.
+  Event queue: Events which are emitted stored in event queue.
+  Event listener: Function that responds to specific events.
+  Event loop: It picks up event from event queue and executes them in the order they were added.
+  Event driven architecture: It means opearions in node are based by events.
+  
+synchronous code store? Asynchronous store? Which one will execute first?
+
+
+69)Node.js Project Structure and Architecture Best Practices?
+A)
+src/
+├── user/
+│   ├── user.controller.js
+│   ├── user.service.js
+│   ├── user.model.js
+│   ├── user.routes.js
+├── auth/
+│   ├── auth.controller.js
+│   ├── auth.service.js
+│   ├── auth.routes.js
+├── config/
+│   ├── db.js
+│   ├── env.js
+├── utils/
+│   ├── logger.js
+│   ├── errorHandler.js
+├── app.js
+├── server.js
+
+
+
+### Closures
+
+Interviewers love testing:
+• Lexical scope
+• Memory retention
+• Real-world patterns like once(), memoize(), private variables
+
+🔗 Interview Questions: https://lnkd.in/d4aHBHTp
+
+### Array Methods
+
+Expect tasks involving:
+• map/filter/reduce
+• Data transformation
+• Chaining & immutability
+
+🔗 Interview Questions: https://lnkd.in/dpWBTfSE
+
+### Promises
+
+Questions around:
+• then/catch/finally flow
+• Error propagation
+• Race conditions & concurrency
+
+🔗 Interview Questions: https://lnkd.in/dbjWKR6u
+
+### Async/Await
+
+Most common patterns tested:
+• Sequential vs parallel execution
+• Handling errors cleanly
+• Microtask queue ordering
+
+🔗 Interview Questions: https://lnkd.in/dMPQY3f4
+
+### Event Loop
+
+Classic output-based questions:
+• Microtasks vs macrotasks
+• Rendering phases
+• setTimeout + Promise puzzles
+
+🔗 Interview Questions: https://lnkd.in/d7-MKy_y
+
+### Loops
+
+Simple but tricky topics:
+• for vs for…of vs for…in
+• Closure inside loops
+• Iteration edge cases
+
+🔗 Interview Questions: https://lnkd.in/d_DcGCmp
+
+### Array Polyfills
+
+Senior-level interviews test:
+• Implement map / filter / reduce
+• Understanding prototypes
+• Deep behavior replication
+
+🔗 Interview Questions: https://lnkd.in/dAS7FrG4
+
+### Prototype
+
+Core topics:
+• Prototype chain
+• **proto** vs prototype
+• Constructor functions
+
+🔗 Interview Questions: https://lnkd.in/dsVJvuDQ
+
+### UI Components (Machine Coding)
+
+Typical tasks:
+• Build Tabs, Modal, Search Bar, Accordion
+• Handle state, loading, errors
+• Accessibility + performance
+
+🔗 Interview Questions: https://lnkd.in/dN9NNBzs
+
+### Output-Based Questions
+
+The real differentiator:
+• Tricky JS behaviors
+• Order of execution
+• “What will this log?” questions
+
+🔗 Interview Questions: https://lnkd.in/dXV5ZSmJ
+
+
+

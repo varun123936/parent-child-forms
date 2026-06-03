@@ -1,0 +1,344 @@
+🔹 Rate Limiting
+ 👉 Example: Allow max 100 API requests/min per user to prevent abuse.
+
+🔹 Caching
+ 👉 Example: Store homepage data in Redis so users don’t hit the database every time.
+
+🔹 Load Balancing
+ 👉 Example: Distribute traffic across multiple servers using Round Robin.
+
+🔹 Horizontal vs Vertical Scaling
+ 👉 Example:
+ • Vertical → Add more RAM to one server
+ • Horizontal → Add more servers behind a load balancer
+
+🔹 Database Indexing
+ 👉 Example: Index email column so login queries run in milliseconds, not seconds.
+
+🔹 Stateless Systems
+ 👉 Example: Use JWT instead of server sessions so any server can handle a request.
+
+System Design in Node.js (Complete Guide)
+1️⃣ What “System Design” really means (Interview mindset)
+
+System design is about:
+
+Handling scale
+
+Handling failures
+
+Handling data
+
+Keeping latency low
+
+Keeping system maintainable
+
+Node.js is chosen mainly for I/O-heavy, high-concurrency systems.
+
+2️⃣ Why Node.js is used in system design
+Node.js strengths
+
+Event-driven, non-blocking I/O
+
+Handles 10k+ concurrent requests
+
+Excellent for:
+
+APIs
+
+Real-time apps
+
+Streaming
+
+Microservices
+
+BFF (Backend for Frontend)
+
+Not ideal for:
+
+Heavy CPU-bound tasks (use workers / separate services)
+
+3️⃣ Core Architecture (Basic → Production)
+🧱 Basic Node.js API Architecture
+Client
+  ↓
+Load Balancer
+  ↓
+Node.js API (Express / Fastify)
+  ↓
+Service Layer
+  ↓
+Database
+
+4️⃣ Production-Ready Architecture (Real World)
+Client (Web / Mobile)
+        ↓
+   CDN (CloudFront)
+        ↓
+Load Balancer (ALB / Nginx)
+        ↓
+Node.js Services (PM2 / Cluster)
+        ↓
+------------------------------------------------
+| Cache (Redis) | Queue (SQS / Kafka) |
+------------------------------------------------
+        ↓
+ Databases (RDS / Mongo / Dynamo)
+
+5️⃣ Key System Design Components (Node.js specific)
+🧵 1. Concurrency & Event Loop
+How Node handles requests
+
+Single-threaded
+
+Uses event loop
+
+Offloads I/O to OS thread pool
+
+Scaling CPU cores
+pm2 start app.js -i max
+
+
+or
+
+cluster.fork()
+
+
+💡 Interview line:
+
+“Node handles concurrency via async I/O and scales CPU using clustering.”
+
+🚦 2. Load Balancing
+Options
+
+AWS ALB
+
+Nginx
+
+HAProxy
+
+Strategy
+
+Round Robin
+
+Least Connections
+
+💡 Node should be stateless.
+
+📦 3. Caching (VERY IMPORTANT)
+Why?
+
+Reduce DB load
+
+Improve response time
+
+Types
+
+In-memory (small)
+
+Redis (distributed)
+
+Example
+GET /user/123
+→ check Redis
+→ DB only if cache miss
+
+
+💡 Interview line:
+
+“Cache hot data, not transactional data.”
+
+📬 4. Message Queues (Async Processing)
+Why?
+
+Handle spikes
+
+Decouple services
+
+Retry failed jobs
+
+Use cases
+
+Emails
+
+Notifications
+
+PDF generation
+
+Video processing
+
+Tools
+
+AWS SQS
+
+Kafka
+
+RabbitMQ
+
+POST /order
+→ Save order
+→ Push event to queue
+→ Respond immediately
+
+🗄️ 5. Database Design
+Common choices
+Use Case	DB
+Transactions	PostgreSQL / MySQL
+Flexible schema	MongoDB
+High scale	DynamoDB
+Analytics	Redshift
+Best practices
+
+Indexing
+
+Pagination
+
+Read replicas
+
+Connection pooling
+
+🔐 6. Authentication & Authorization
+Recommended
+
+JWT + Refresh Tokens
+
+OAuth (Google, etc.)
+
+Flow
+Login → JWT → API
+Refresh → New JWT
+
+
+💡 Store tokens in:
+
+HTTP-only cookies (web)
+
+Secure storage (mobile)
+
+🛡️ 7. Security (Must mention in interviews)
+
+Rate limiting
+
+Input validation
+
+Helmet
+
+HTTPS
+
+Secrets in AWS Secrets Manager
+
+app.use(rateLimit({ windowMs: 15*60*1000, max: 100 }));
+
+📊 8. Observability (Production systems)
+Logging
+
+Winston / Pino
+
+Metrics
+
+Prometheus
+
+CloudWatch
+
+Tracing
+
+OpenTelemetry
+
+💡 Interview line:
+
+“If you can’t observe it, you can’t scale it.”
+
+🚀 9. Deployment & Scalability
+Containers
+
+Docker
+
+Kubernetes (EKS)
+
+CI/CD
+
+GitHub Actions
+
+Jenkins
+
+Scaling
+
+Horizontal auto-scaling
+
+Zero-downtime deployments
+
+10️⃣ System Design Example (End-to-End)
+🎟️ BookMyShow-like Ticket System (Node.js)
+
+Requirements
+
+High traffic
+
+Prevent double booking
+
+Real-time seat locking
+
+Design
+Client
+ ↓
+API Gateway
+ ↓
+Node.js Booking Service
+ ↓
+Redis (Seat Lock – TTL)
+ ↓
+DB (Confirm Booking)
+ ↓
+Kafka (Notification)
+
+Key Logic
+
+Lock seat for 5 mins
+
+Release if payment fails
+
+💡 This matches your earlier questions 😉
+
+11️⃣ Common Interview Questions (Node.js System Design)
+Q1: How do you scale Node.js?
+
+✔ Clustering
+✔ Load balancer
+✔ Stateless services
+
+Q2: How do you handle CPU-heavy tasks?
+
+✔ Worker threads
+✔ Separate service
+
+Q3: How do you handle traffic spikes?
+
+✔ Queue
+✔ Cache
+✔ Auto-scaling
+
+Q4: How do you avoid DB overload?
+
+✔ Redis
+✔ Read replicas
+✔ Indexing
+
+12️⃣ One-Page Interview Summary (MEMORIZE)
+
+“I design Node.js systems using stateless services behind a load balancer, scale using clustering and auto-scaling, reduce latency with Redis caching, handle async workloads using queues, secure APIs with JWT and rate limiting, and ensure observability using logs and metrics.”
+
+Next (I strongly recommend)
+
+I can walk you through step-by-step system design of:
+
+🔥 BookMyShow
+
+🔥 WhatsApp (Node.js)
+
+🔥 Payment system
+
+🔥 File upload service (S3)
+
+🔥 Notification system
+
+Tell me which one, and I’ll design it like an interview whiteboard round.

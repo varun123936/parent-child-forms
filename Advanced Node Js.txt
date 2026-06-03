@@ -1,0 +1,1726 @@
+ADVANCED JAVASCRIPT INTERVIEW QUESTIONS
+🧠 1. Event Loop & Concurrency
+Q1: Explain the event loop and how it handles async operations.
+
+Scenario:
+What happens in this code?
+
+console.log("A");
+
+setTimeout(() => console.log("B"), 0);
+
+Promise.resolve().then(() => console.log("C"));
+
+console.log("D");
+
+
+Answer:
+
+A
+D
+C
+B
+
+
+Explanation:
+
+console.log("A") → synchronous
+
+setTimeout(...) → goes to macrotask queue
+
+Promise.then(...) → goes to microtask queue
+
+console.log("D") → synchronous
+
+Then microtasks run before macrotasks → C before B.
+
+⚙️ 2. this Binding & Arrow Functions
+Q2: What will be logged here?
+const user = {
+  name: "Alice",
+  greet: () => {
+    console.log(`Hi, ${this.name}`);
+  },
+};
+
+user.greet();
+
+
+Answer: Hi, undefined
+
+Why: Arrow functions don’t have their own this.
+It uses the this from its lexical scope (global here).
+
+🧩 3. Closures in Real Scenarios
+Q3: How would you create a private counter?
+function createCounter() {
+  let count = 0;
+  return {
+    increment() { count++; },
+    getCount() { return count; }
+  };
+}
+
+const counter = createCounter();
+counter.increment();
+console.log(counter.getCount()); // ?
+
+
+Answer: 1
+
+Why: count is private — accessible only inside the closure.
+
+Scenario Use Case: Keeping internal state private in libraries or modules.
+
+🚦 4. Async / Await with Error Handling
+Q4: What’s wrong here?
+async function fetchData() {
+  try {
+    const data = await fetch("https://api.example.com");
+  } catch {
+    throw new Error("Failed to fetch");
+  }
+  return data;
+}
+
+
+Answer: data is out of scope.
+It’s declared inside the try block but returned outside.
+✅ Fix:
+
+async function fetchData() {
+  try {
+    const data = await fetch("https://api.example.com");
+    return data;
+  } catch {
+    throw new Error("Failed to fetch");
+  }
+}
+
+🔁 5. Deep Copy vs Shallow Copy
+Q5: What’s the output?
+const a = { name: "Bob", details: { city: "Paris" } };
+const b = { ...a };
+
+b.details.city = "London";
+
+console.log(a.details.city);
+
+
+Answer: London
+
+Why: The spread operator copies shallowly, not deeply.
+
+✅ Deep copy example:
+
+const b = structuredClone(a);
+
+⚡️ 6. Prototypes and Inheritance
+Q6: What will this print?
+function Person(name) {
+  this.name = name;
+}
+Person.prototype.sayHi = function() {
+  console.log(`Hi, ${this.name}`);
+};
+
+const user = new Person("Alice");
+user.sayHi();
+
+
+Answer: Hi, Alice
+
+Demonstrates prototype chaining — sayHi is found on Person.prototype.
+
+🧩 7. Memory Leak Scenarios
+
+Scenario:
+You have a list of DOM elements stored in an array, but you remove them from the DOM without clearing the array.
+
+const buttons = [];
+document.querySelectorAll("button").forEach(btn => buttons.push(btn));
+
+
+If those elements are later removed from the DOM but still in buttons[],
+✅ Memory leak occurs because they are still referenced.
+
+🧩 8. Debounce vs Throttle
+
+Scenario:
+You want to trigger an API call only after the user stops typing for 500ms.
+
+✅ Use debounce:
+
+function debounce(fn, delay) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+⚡️ 9. Module System Questions
+
+Scenario:
+Explain the difference between CommonJS (require) and ES Modules (import).
+
+CommonJS → synchronous, used in Node.js
+
+ESM → asynchronous, used in modern browsers and Node (v14+)
+
+import is hoisted; require is not.
+
+🧠 10. Hoisting and TDZ (Temporal Dead Zone)
+Q:
+console.log(a);
+let a = 10;
+
+
+Answer: ❌ ReferenceError
+
+Because let and const are hoisted but not initialized (TDZ).
+
+🧩 ADVANCED NODE.JS INTERVIEW QUESTIONS
+🚀 1. Event Loop in Node.js (vs Browser)
+
+Scenario:
+In Node, event loop phases include:
+timers → pending callbacks → idle → poll → check → close callbacks.
+
+Tricky question:
+
+setTimeout(() => console.log("timeout"), 0);
+setImmediate(() => console.log("immediate"));
+
+
+Sometimes outputs:
+
+timeout
+immediate
+
+
+or
+
+immediate
+timeout
+
+
+Why?
+Order depends on when the timer is registered in the event loop.
+
+⚙️ 2. Cluster Module
+
+Question:
+Why use the Cluster module in Node.js?
+
+Node is single-threaded, but cluster lets you spawn multiple processes (workers) to use multiple CPU cores.
+
+Each worker shares the same server port.
+
+🧵 3. Worker Threads vs Child Processes
+Concept	Worker Threads	Child Processes
+Memory	Shared	Separate
+Communication	Shared memory	IPC messages
+Use Case	CPU-heavy JS tasks	Running separate Node apps or scripts
+💡 4. Streams and Buffers
+
+Scenario:
+You need to process a huge file without loading it all in memory.
+
+✅ Use streams:
+
+const fs = require('fs');
+const stream = fs.createReadStream('bigfile.txt');
+
+stream.on('data', chunk => console.log('Chunk size:', chunk.length));
+stream.on('end', () => console.log('Done'));
+
+⚙️ 5. Middleware in Express
+
+Scenario:
+How would you write a middleware that logs request time?
+
+function logger(req, res, next) {
+  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  next();
+}
+
+app.use(logger);
+
+🧩 6. Error Handling in Express
+
+Scenario:
+Centralized error handling middleware:
+
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ message: 'Something broke!' });
+});
+
+⚡️ 7. Asynchronous File Read Trap
+
+Question:
+What’s wrong here?
+
+const fs = require('fs');
+
+const data = fs.readFile('file.txt', 'utf-8');
+console.log(data);
+
+
+Answer:
+fs.readFile is asynchronous and does not return data immediately.
+✅ Fix:
+
+fs.readFile('file.txt', 'utf-8', (err, data) => console.log(data));
+
+
+or use fs.promises.readFile.
+
+🧠 8. Process vs Thread in Node.js
+
+Process: independent memory and V8 instance.
+
+Thread: lightweight execution unit within a process.
+
+Node uses threads under the hood via libuv (for I/O operations).
+
+🔐 9. Handling Async Errors (Best Practice)
+app.get('/user', async (req, res, next) => {
+  try {
+    const user = await getUser();
+    res.json(user);
+  } catch (err) {
+    next(err); // passes error to central handler
+  }
+});
+
+🌐 10. Environment Variables & Config
+
+Scenario:
+How to manage environment configs securely?
+
+Use .env with dotenv package.
+
+Never commit .env to git.
+
+Example:
+
+require('dotenv').config();
+const db = process.env.DB_URL;
+
+BONUS: 🔥 Scenario Questions You Might Get Asked
+
+How do you handle rate limiting in Node.js API?
+
+How would you implement a caching layer (Redis) to optimize DB calls?
+
+What’s the difference between process.nextTick() and setImmediate()?
+
+How do you prevent blocking the event loop in CPU-heavy operations?
+
+How to gracefully shut down a Node server (e.g., during deployment)?
+
+
+
+1. Promise Chain Behavior
+
+Scenario:
+What’s the output?
+
+Promise.resolve(1)
+  .then(x => {
+    console.log(x);
+    return x + 1;
+  })
+  .then(x => {
+    throw new Error('Something went wrong');
+  })
+  .catch(err => {
+    console.log('Caught:', err.message);
+    return 10;
+  })
+  .then(x => console.log('Next:', x));
+
+
+Answer:
+
+1
+Caught: Something went wrong
+Next: 10
+
+
+✅ .catch() handles the error and allows the chain to continue.
+
+⚙️ 2. Async vs Sync Execution
+
+Scenario:
+What’s the output order?
+
+console.log("Start");
+
+setTimeout(() => console.log("Timeout"), 0);
+
+Promise.resolve().then(() => console.log("Promise"));
+
+console.log("End");
+
+
+Output:
+
+Start
+End
+Promise
+Timeout
+
+
+✅ Promise callbacks run before setTimeout due to the microtask queue.
+
+🧩 3. Object Freezing and Immutability
+
+Scenario:
+
+const user = Object.freeze({ name: "Alice", details: { city: "Paris" } });
+
+user.details.city = "London";
+console.log(user.details.city);
+
+
+Answer: "London"
+
+Object.freeze() is shallow — it prevents changing top-level properties but not nested ones.
+
+✅ Deep freeze example:
+
+function deepFreeze(obj) {
+  Object.keys(obj).forEach(key => {
+    if (typeof obj[key] === "object") deepFreeze(obj[key]);
+  });
+  return Object.freeze(obj);
+}
+
+🧩 4. Event Delegation Scenario
+
+Question:
+How would you handle clicks on multiple buttons without adding listeners to each button?
+
+✅ Event Delegation:
+
+document.querySelector("#container").addEventListener("click", e => {
+  if (e.target.matches("button")) {
+    console.log("Button clicked:", e.target.textContent);
+  }
+});
+
+
+Why it matters:
+Efficient event handling for dynamically created elements.
+
+🔁 5. Custom Implementation — Promise.all()
+
+Scenario:
+How would you implement your own Promise.all()?
+
+✅ Example:
+
+function myPromiseAll(promises) {
+  return new Promise((resolve, reject) => {
+    const results = [];
+    let completed = 0;
+
+    promises.forEach((p, i) => {
+      Promise.resolve(p)
+        .then(value => {
+          results[i] = value;
+          completed++;
+          if (completed === promises.length) resolve(results);
+        })
+        .catch(reject);
+    });
+  });
+}
+
+⚡️ 6. Currying and Function Composition
+
+Scenario:
+Convert a normal function to a curried one.
+
+function add(a, b, c) {
+  return a + b + c;
+}
+
+const curriedAdd = a => b => c => a + b + c;
+
+console.log(curriedAdd(1)(2)(3)); // 6
+
+
+✅ Use case:
+Creating flexible, reusable function pipelines.
+
+🧠 7. call, apply, bind
+
+Scenario:
+
+function greet() {
+  console.log(`Hello, ${this.name}`);
+}
+const user = { name: "Alice" };
+
+greet.call(user);
+
+
+✅ Output: Hello, Alice
+
+call() → immediate invocation
+
+bind() → returns a bound function
+
+apply() → same as call() but takes an array of arguments.
+
+⚙️ 8. Memory Leak Scenarios
+
+Scenario:
+What could cause memory leaks in JS?
+
+✅ Common reasons:
+
+Global variables not cleaned up.
+
+Unremoved event listeners.
+
+Closures holding references to unused data.
+
+Detached DOM nodes.
+
+Example:
+
+function createLeak() {
+  let hugeArray = new Array(1e6).fill("data");
+  document.body.addEventListener("click", () => console.log(hugeArray.length));
+}
+
+
+Even after you call createLeak(), the listener keeps hugeArray alive.
+
+🧩 9. Custom Deep Clone
+function deepClone(obj) {
+  if (obj === null || typeof obj !== "object") return obj;
+
+  if (Array.isArray(obj)) {
+    return obj.map(deepClone);
+  }
+
+  const clone = {};
+  for (let key in obj) {
+    clone[key] = deepClone(obj[key]);
+  }
+  return clone;
+}
+
+
+✅ Useful for safely copying nested objects.
+
+🧮 10. Output Challenge
+
+Scenario:
+
+let x = {};
+let y = { key: 'y' };
+let z = { key: 'z' };
+
+x[y] = 123;
+x[z] = 456;
+
+console.log(x[y]);
+
+
+Answer: 456
+
+Why:
+When using objects as keys in normal objects, they are converted to "[object Object]", so both map to the same key.
+✅ Fix: use Map() for real object keys.
+
+🧱 ADVANCED NODE.JS — SCENARIO-BASED QUESTIONS
+⚙️ 1. Event Loop Phase Order in Node
+
+Scenario:
+What’s the output?
+
+setImmediate(() => console.log("Immediate"));
+setTimeout(() => console.log("Timeout"), 0);
+process.nextTick(() => console.log("Next Tick"));
+Promise.resolve().then(() => console.log("Promise"));
+
+
+Answer:
+
+Next Tick
+Promise
+Timeout
+Immediate
+
+
+✅ Order:
+
+process.nextTick() → before microtasks
+
+Promises → microtasks
+
+Then timers, then check (setImmediate).
+
+🔥 2. Blocking the Event Loop
+
+Scenario:
+Why is this bad?
+
+app.get("/cpu", (req, res) => {
+  let sum = 0;
+  for (let i = 0; i < 1e9; i++) sum++;
+  res.send("Done");
+});
+
+
+Answer:
+The loop blocks the event loop, preventing Node from handling other requests.
+✅ Fix: use Worker Threads or external compute services.
+
+⚡️ 3. Graceful Shutdown
+
+Scenario:
+How do you gracefully shut down a Node server?
+
+process.on("SIGTERM", () => {
+  console.log("Shutting down...");
+  server.close(() => {
+    console.log("Server closed");
+    process.exit(0);
+  });
+});
+
+
+✅ Allows existing connections to finish before exiting.
+
+🧵 4. Worker Threads Example
+const { Worker } = require("worker_threads");
+
+const worker = new Worker("./worker.js", { workerData: 5 });
+
+worker.on("message", result => console.log(result));
+worker.on("error", err => console.error(err));
+
+
+In worker.js:
+
+const { workerData, parentPort } = require("worker_threads");
+parentPort.postMessage(workerData * 2);
+
+
+✅ Offloads CPU-heavy tasks without blocking main thread.
+
+🧩 5. Cluster Setup Example
+const cluster = require("cluster");
+const os = require("os");
+
+if (cluster.isPrimary) {
+  const numCPUs = os.cpus().length;
+  for (let i = 0; i < numCPUs; i++) cluster.fork();
+
+  cluster.on("exit", worker => {
+    console.log(`Worker ${worker.id} died, restarting...`);
+    cluster.fork();
+  });
+} else {
+  require("./server");
+}
+
+
+✅ Each CPU runs a worker, boosting scalability.
+
+💡 6. Stream Piping Scenario
+const fs = require("fs");
+const zlib = require("zlib");
+
+fs.createReadStream("input.txt")
+  .pipe(zlib.createGzip())
+  .pipe(fs.createWriteStream("input.txt.gz"));
+
+
+✅ Streams enable memory-efficient data processing for large files.
+
+🧠 7. Rate Limiting Example
+const rateLimit = {};
+
+app.use((req, res, next) => {
+  const ip = req.ip;
+  const now = Date.now();
+
+  rateLimit[ip] = rateLimit[ip] || [];
+  rateLimit[ip] = rateLimit[ip].filter(t => now - t < 60000);
+
+  if (rateLimit[ip].length >= 10) {
+    return res.status(429).send("Too many requests");
+  }
+
+  rateLimit[ip].push(now);
+  next();
+});
+
+
+✅ Limits 10 requests per minute per IP — simple in-memory rate limiter.
+
+🔐 8. Security Scenario
+
+Question: How do you prevent NoSQL injection in MongoDB?
+
+✅ Example:
+
+User.find({ username: req.body.username }); 
+// ❌ can be exploited with { "$gt": "" }
+
+✅ Use:
+User.findOne({ username: String(req.body.username) });
+
+
+Or use libraries like express-mongo-sanitize.
+
+⚡️ 9. Handling Unhandled Promise Rejections
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("Unhandled Rejection:", reason);
+  // Log or exit gracefully
+});
+
+🧩 10. Caching with Redis Example
+const redis = require("redis");
+const client = redis.createClient();
+
+async function getUserData(id) {
+  const cache = await client.get(`user:${id}`);
+  if (cache) return JSON.parse(cache);
+
+  const user = await db.getUserById(id);
+  await client.setEx(`user:${id}`, 3600, JSON.stringify(user));
+  return user;
+}
+
+
+✅ Caches data to reduce DB load.
+
+
+Part 1: Advanced JavaScript (25 Questions)
+
+Event loop, microtasks vs macrotasks
+
+Closures and private state
+
+this binding, arrow functions, and context traps
+
+Hoisting and TDZ scenarios
+
+Promise chains, error propagation, async/await
+
+Deep vs shallow copy (spread, Object.assign, structuredClone)
+
+Custom Promise.all() and debounce() implementations
+
+Currying and function composition
+
+Event delegation
+
+Memory leaks and garbage collection (WeakMap/WeakSet usage)
+
+Prototype inheritance and class patterns
+
+Immutable data structures (Object.freeze, deepFreeze)
+
+Object key pitfalls (x[{a:1}] = ...)
+
+Throttle vs debounce
+
+Real-world debugging examples
+
+Part 2: Advanced Node.js (25 Questions)
+
+Node.js event loop phases (timers, poll, check, etc.)
+
+process.nextTick() vs setImmediate()
+
+Cluster module for multi-core scaling
+
+Worker threads vs child processes
+
+Streams and backpressure management
+
+Graceful shutdown (SIGTERM, cleanup)
+
+Centralized error handling in Express
+
+Middleware chaining and custom middleware
+
+Asynchronous file I/O traps (fs.readFile async vs sync)
+
+Rate limiting and caching (Redis example)
+
+Handling CPU-heavy tasks
+
+Environment configuration with dotenv
+
+NoSQL and SQL injection prevention
+
+Security headers and sanitization
+
+EventEmitter patterns
+
+Handling unhandled rejections and exceptions
+
+Logging and monitoring (Winston, PM2)
+
+JWT authentication flow
+
+Connection pooling (MySQL, MongoDB)
+
+Performance tuning tips
+
+
+1. Event Loop and Microtasks
+
+Scenario:
+What will be the output?
+
+console.log("Start");
+
+setTimeout(() => console.log("Timeout"), 0);
+
+Promise.resolve().then(() => console.log("Promise"));
+
+console.log("End");
+
+
+Expected Output:
+
+Start
+End
+Promise
+Timeout
+
+
+Why:
+
+Promises (microtasks) run before setTimeout (macrotasks).
+
+Order: synchronous → microtasks → macrotasks.
+
+⚙️ 2. Async/Await and Error Handling
+
+Scenario:
+What happens if the await call throws an error and there’s no try...catch?
+
+async function fetchData() {
+  const data = await Promise.reject("Network error");
+  console.log(data);
+}
+fetchData();
+
+
+Answer:
+Uncaught (in promise) Network error
+✅ Always wrap await in try...catch to handle rejections.
+
+🧩 3. Closures and Loops
+
+Scenario:
+How to fix this loop to log 0, 1, 2 (not 3 three times)?
+
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 1000);
+}
+
+
+Fix:
+Use let or create a closure:
+
+for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 1000);
+}
+
+
+Why:
+let creates a new block-scoped variable for each iteration; var does not.
+
+⚡️ 4. Object Key Pitfall
+
+Scenario:
+What’s the output?
+
+const a = {};
+const b = { key: "b" };
+const c = { key: "c" };
+
+a[b] = 123;
+a[c] = 456;
+
+console.log(a[b]);
+
+
+Answer: 456
+Why:
+Both b and c are converted to "[object Object]" when used as object keys.
+✅ Use Map for object keys.
+
+🧩 5. Currying Function Example
+
+Scenario:
+Convert this normal function to a curried one.
+
+function multiply(a, b, c) {
+  return a * b * c;
+}
+
+
+✅ Curried version:
+
+const curried = a => b => c => a * b * c;
+console.log(curried(2)(3)(4)); // 24
+
+⚙️ 6. Deep vs Shallow Copy
+
+Scenario:
+
+const obj1 = { name: "Alice", details: { city: "Paris" } };
+const obj2 = { ...obj1 };
+
+obj2.details.city = "London";
+
+console.log(obj1.details.city);
+
+
+Answer: London
+Why: Spread (...) makes a shallow copy — nested objects are shared.
+✅ Use structuredClone(obj1) or JSON.parse(JSON.stringify(obj1)) for deep cloning.
+
+🧠 7. Prototype and Inheritance
+
+Scenario:
+What’s the output?
+
+function Person(name) {
+  this.name = name;
+}
+Person.prototype.sayHi = function() {
+  console.log(`Hi ${this.name}`);
+};
+
+const user = new Person("Bob");
+user.sayHi();
+
+
+Answer: Hi Bob
+✅ Shows how functions act as constructors with prototypes.
+
+⚡️ 8. Debounce and Throttle
+
+Scenario:
+Implement a debounce function — delays execution until user stops typing for 500ms.
+
+function debounce(fn, delay) {
+  let timer;
+  return function(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
+🔁 9. Custom Promise.all()
+
+Scenario:
+Implement your own version.
+
+function myPromiseAll(promises) {
+  return new Promise((resolve, reject) => {
+    let results = [];
+    let completed = 0;
+
+    promises.forEach((p, i) => {
+      Promise.resolve(p)
+        .then(value => {
+          results[i] = value;
+          completed++;
+          if (completed === promises.length) resolve(results);
+        })
+        .catch(reject);
+    });
+  });
+}
+
+🧩 10. Memory Leak Example
+
+Scenario:
+Why does this leak memory?
+
+function createLeak() {
+  const bigArray = new Array(1e6).fill("data");
+  document.body.addEventListener("click", () => console.log(bigArray.length));
+}
+
+
+Answer:
+The event listener’s closure keeps a reference to bigArray forever.
+✅ Remove listeners when not needed or use WeakMap.
+
+🧱 ADVANCED NODE.JS INTERVIEW QUESTIONS
+🧠 1. Event Loop Phases in Node
+
+Scenario:
+Explain the order of execution here:
+
+setTimeout(() => console.log("Timeout"), 0);
+setImmediate(() => console.log("Immediate"));
+process.nextTick(() => console.log("NextTick"));
+Promise.resolve().then(() => console.log("Promise"));
+
+
+Answer:
+
+NextTick
+Promise
+Timeout
+Immediate
+
+
+Why:
+
+process.nextTick() → before microtasks
+
+Promises → microtasks
+
+Then timers → then setImmediate.
+
+⚙️ 2. Cluster Module
+
+Question:
+Why use the cluster module?
+
+Answer:
+Node.js is single-threaded, but cluster lets you:
+
+Fork multiple processes (workers) across CPU cores.
+
+Share the same port (e.g., for HTTP servers).
+✅ Increases performance on multi-core machines.
+
+⚡️ 3. Worker Threads vs Child Processes
+Feature	Worker Threads	Child Processes
+Memory	Shared	Separate
+Communication	Shared memory	IPC messages
+Use Case	CPU-intensive tasks	Separate Node scripts
+🧩 4. Graceful Shutdown Example
+process.on("SIGTERM", () => {
+  console.log("Shutting down...");
+  server.close(() => process.exit(0));
+});
+
+
+✅ Ensures existing requests finish before exit.
+
+🧱 5. Handling Async Errors in Express
+app.get("/user", async (req, res, next) => {
+  try {
+    const user = await getUser();
+    res.json(user);
+  } catch (err) {
+    next(err);
+  }
+});
+
+
+✅ Errors propagate to centralized error handler.
+
+⚙️ 6. Streams Example
+
+Scenario:
+Process a large file efficiently.
+
+const fs = require("fs");
+const stream = fs.createReadStream("large.txt");
+
+stream.on("data", chunk => console.log("Chunk size:", chunk.length));
+stream.on("end", () => console.log("Done"));
+
+
+✅ Streams prevent loading entire files into memory.
+
+⚡️ 7. Rate Limiting Example
+const rateLimit = {};
+
+app.use((req, res, next) => {
+  const now = Date.now();
+  const ip = req.ip;
+  rateLimit[ip] = (rateLimit[ip] || []).filter(t => now - t < 60000);
+
+  if (rateLimit[ip].length >= 10) return res.status(429).send("Too many requests");
+
+  rateLimit[ip].push(now);
+  next();
+});
+
+
+✅ Basic in-memory rate limiting logic.
+
+🧩 8. Caching with Redis
+const redis = require("redis");
+const client = redis.createClient();
+
+async function getUser(id) {
+  const cached = await client.get(`user:${id}`);
+  if (cached) return JSON.parse(cached);
+
+  const user = await db.findUserById(id);
+  await client.setEx(`user:${id}`, 3600, JSON.stringify(user));
+  return user;
+}
+
+
+✅ Reduces DB hits.
+
+🔐 9. Security – Prevent NoSQL Injection
+
+Bad:
+
+User.find({ username: req.body.username });
+
+
+Good:
+
+User.findOne({ username: String(req.body.username) });
+
+
+✅ Use express-mongo-sanitize or type validation.
+
+⚡️ 10. Unhandled Promise Rejections
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("Unhandled rejection:", reason);
+});
+
+
+✅ Prevents crashes from unhandled async errors.
+
+
+
+1. Race Conditions in Async Code
+
+Scenario:
+You have two async functions writing to the same resource.
+
+let counter = 0;
+
+async function increment() {
+  const current = counter;
+  await new Promise(r => setTimeout(r, 100)); // simulate delay
+  counter = current + 1;
+}
+
+increment();
+increment();
+
+
+Question:
+What’s the final value of counter?
+
+Answer:
+1 — not 2 (because of race condition).
+✅ Fix: Use a mutex/lock or process queue to serialize updates.
+
+⚙️ 2. Node.js — Handling CPU-Intensive Work
+
+Question:
+You have a route performing heavy data encryption, blocking all other requests.
+How would you fix this?
+
+Answer:
+
+Offload work using Worker Threads.
+
+Or move it to a separate microservice.
+
+Node’s main thread should remain I/O-bound only.
+
+🧩 3. Memory Leak Debugging in Node
+
+Scenario:
+Your Node app’s memory keeps growing even with no load.
+How do you find the leak?
+
+Answer:
+
+Use Chrome DevTools → “Memory” tab → take heap snapshots.
+
+Use --inspect with Node:
+
+node --inspect index.js
+
+
+Analyze long-lived closures, unremoved listeners, or cache growth.
+
+Use clinic doctor or heapdump for profiling.
+
+🧠 4. Preventing Event Loop Blocking
+
+Scenario:
+
+app.get("/heavy", (req, res) => {
+  for (let i = 0; i < 1e9; i++); // blocking
+  res.send("done");
+});
+
+
+Question:
+How can you fix this?
+
+Answer:
+Use:
+
+Worker threads for CPU work
+
+Or a job queue (e.g., BullMQ, RabbitMQ)
+
+Or offload to external service
+
+🔄 5. Designing a Retry Mechanism
+
+Scenario:
+You want to retry an async API call 3 times before failing.
+
+async function fetchWithRetry(fn, retries = 3) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (retries === 0) throw err;
+    console.log("Retrying...");
+    return fetchWithRetry(fn, retries - 1);
+  }
+}
+
+
+✅ Tests resilience and error handling logic.
+
+🧩 6. Implement a Timeout for Async Calls
+
+Scenario:
+You need a function that fails if an async call takes more than 5 seconds.
+
+async function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), ms))
+  ]);
+}
+
+
+✅ Common pattern in API wrappers and microservices.
+
+⚙️ 7. Designing a Caching Layer
+
+Scenario:
+You call a slow database repeatedly. How do you cache responses?
+
+Answer:
+
+Use in-memory cache (Map, LRU) or Redis.
+
+Cache key = request params.
+
+Invalidate cache when data changes.
+
+✅ Example:
+
+const cache = new Map();
+function getCached(key, fetchFn) {
+  if (cache.has(key)) return cache.get(key);
+  const data = fetchFn();
+  cache.set(key, data);
+  return data;
+}
+
+🧠 8. Throttling Promises in Parallel
+
+Scenario:
+You have to make 100 API calls but only 5 at a time.
+
+✅ Solution:
+
+async function throttledAll(promises, limit) {
+  const results = [];
+  const executing = [];
+
+  for (const task of promises) {
+    const p = Promise.resolve(task()).then(res => results.push(res));
+    executing.push(p);
+    if (executing.length >= limit) await Promise.race(executing);
+  }
+
+  await Promise.all(executing);
+  return results;
+}
+
+🔐 9. Securing an Express API
+
+Question:
+What are common vulnerabilities and how to prevent them?
+
+Answer:
+
+NoSQL injection → sanitize inputs (express-mongo-sanitize)
+
+XSS → escape outputs or use helmet
+
+CSRF → use csurf tokens
+
+Rate limiting → use express-rate-limit
+
+🧩 10. How Node Handles Large JSON
+
+Scenario:
+You receive a 100MB JSON payload in a request.
+What’s the risk, and how to mitigate?
+
+Answer:
+
+Risk: Memory exhaustion or blocking parsing.
+
+Fix:
+
+Limit body size (express.json({ limit: '2mb' }))
+
+Use streaming JSON parsers (JSONStream).
+
+⚙️ 11. Handling WebSocket Disconnections
+
+Scenario:
+Users lose WebSocket connection mid-session.
+How do you handle reconnections gracefully?
+
+Answer:
+
+Implement a heartbeat/ping-pong mechanism.
+
+Auto-reconnect on client with exponential backoff.
+
+Maintain session state server-side with tokens.
+
+🧩 12. How Would You Detect Slow Event Loop?
+
+Answer:
+Use event-loop-delay or Node’s built-in perf_hooks:
+
+const { monitorEventLoopDelay } = require('perf_hooks');
+const h = monitorEventLoopDelay();
+h.enable();
+
+setInterval(() => console.log('Event loop delay:', h.mean / 1e6, 'ms'), 2000);
+
+
+✅ Detects performance bottlenecks.
+
+🧠 13. Handling Partial Failures in Microservices
+
+Scenario:
+One of your dependent APIs fails — what should you do?
+
+Answer:
+
+Implement Circuit Breaker pattern.
+
+Example: opossum library.
+
+Fallback to cached or default data when failure rate is high.
+
+⚙️ 14. JWT Security Pitfalls
+
+Question:
+What’s wrong here?
+
+jwt.verify(token, null);
+
+
+Answer:
+If the secret is null, signature verification is skipped.
+✅ Always verify with secret or public key.
+✅ Rotate keys periodically.
+
+🧩 15. Race Condition in File Writes
+
+Scenario:
+Multiple users upload files at once, overwriting the same filename.
+
+Solution:
+
+Generate unique filenames (uuid or timestamp).
+
+Or use atomic writes (fs.createWriteStream with unique temp names).
+
+🧠 16. Designing a Background Job Queue
+
+Scenario:
+You need to send emails after user signup.
+
+Answer:
+
+Don’t block API call; enqueue job.
+
+Use BullMQ / RabbitMQ / Kafka.
+
+Worker process handles background jobs.
+
+⚙️ 17. Lazy Loading vs Preloading
+
+Question:
+How can you optimize frontend JS loading?
+
+Answer:
+
+Lazy load: load JS on demand (dynamic import()).
+
+Preload: prefetch resources for expected interactions.
+
+Code splitting: via Webpack or Rollup.
+
+🧩 18. Observables vs Promises
+
+Question:
+When would you prefer Observables over Promises?
+
+Answer:
+
+When dealing with streams of data (e.g., live updates, websockets).
+
+Observables can:
+
+Emit multiple values
+
+Be canceled
+
+Support operators like map, filter
+
+✅ Implemented via RxJS.
+
+⚡️ 19. Debugging Async Stack Traces
+
+Scenario:
+You get “Unhandled Promise Rejection” but no stack info.
+How do you find the source?
+
+Answer:
+
+Use --trace-warnings flag in Node.
+
+Wrap all async calls in try/catch.
+
+Log err.stack manually for better traceability.
+
+🧩 20. Design a Rate Limiter (Token Bucket)
+
+Concept:
+Implement a simple token bucket rate limiter in Node.
+
+class RateLimiter {
+  constructor(limit, interval) {
+    this.tokens = limit;
+    this.limit = limit;
+    setInterval(() => this.tokens = limit, interval);
+  }
+
+  tryRemoveToken() {
+    if (this.tokens > 0) {
+      this.tokens--;
+      return true;
+    }
+    return false;
+  }
+}
+
+
+✅ Useful for protecting APIs from abuse.
+
+
+1. Designing a Scalable REST API
+
+Scenario:
+You need to design a high-traffic REST API that can handle 10,000 requests per second.
+
+Key Points Interviewers Look For:
+
+Load balancing: Use Nginx or AWS ELB to distribute traffic.
+
+Horizontal scaling: Multiple Node.js instances behind a load balancer.
+
+Caching: Use Redis or CDN for repeated GET requests.
+
+Database scaling: Read replicas, sharding, or partitioning.
+
+Rate limiting: Protect API from abuse.
+
+Monitoring: Prometheus, Grafana, or Datadog.
+
+Follow-up Questions:
+
+How to handle spikes (autoscaling)?
+
+How to maintain consistency across multiple instances?
+
+2. Real-Time Chat System (WebSocket Design)
+
+Scenario:
+Design a real-time chat server that supports 1M concurrent users.
+
+Key Points:
+
+WebSocket connections: Keep alive persistent connections.
+
+Scaling: Use a message broker (Redis Pub/Sub, Kafka) to share messages between instances.
+
+Room/topic management: Efficiently track who is in which chat room.
+
+Load balancing: Sticky sessions or token-based routing.
+
+Persistence: Store chat history in a database like MongoDB.
+
+Follow-up:
+
+How to handle offline messages?
+
+How to broadcast efficiently to millions of clients?
+
+3. Node.js + Microservices Architecture
+
+Scenario:
+You have multiple Node.js microservices communicating over REST or gRPC.
+
+Key Points:
+
+Service discovery: Consul, Eureka, or DNS-based routing.
+
+Circuit breaker: Use opossum or custom logic for resilience.
+
+Retries and exponential backoff: For transient failures.
+
+Event-driven architecture: Use Kafka/RabbitMQ for async communication.
+
+Monitoring & tracing: Distributed tracing (Jaeger, OpenTelemetry).
+
+Follow-up:
+
+How to handle schema evolution between services?
+
+How to avoid cascading failures?
+
+4. Rate Limiter for Distributed Systems
+
+Scenario:
+Implement API rate limiting across multiple Node.js servers.
+
+Design Options:
+
+Centralized Redis counter (token bucket algorithm).
+
+Sliding window counters to avoid bursts.
+
+Client-side throttling for additional protection.
+
+Follow-up:
+
+How to handle Redis failures?
+
+What happens if multiple requests arrive at the same time? (atomic increment needed)
+
+5. High-Performance File Upload Service
+
+Scenario:
+Users upload large files (up to 5GB). Your Node server must handle 1,000 concurrent uploads.
+
+Design Points:
+
+Streaming: Use streams instead of buffering whole file in memory.
+
+Temporary storage: Save to disk or object storage (S3/GCS).
+
+Chunked uploads: Allow resumable uploads.
+
+Virus/malware scanning: Optional pre-processing.
+
+Load balancing: Distribute uploads across servers.
+
+Follow-up:
+
+How to prevent partial uploads from filling up storage?
+
+How to scale horizontally with multiple servers?
+
+6. Caching Layer for High-Load Services
+
+Scenario:
+Your service reads frequently from the database. How do you reduce latency?
+
+Key Points:
+
+Cache-aside pattern: Check cache first, fallback to DB.
+
+Write-through / write-behind: Keep cache updated automatically.
+
+TTL & invalidation: Prevent stale data.
+
+Hot keys protection: Avoid cache stampedes (lock per key, request coalescing).
+
+Distributed caching: Redis cluster for horizontal scaling.
+
+7. Handling Background Jobs
+
+Scenario:
+You need to send emails, push notifications, or process images asynchronously.
+
+Design Points:
+
+Job queue: BullMQ, RabbitMQ, or Kafka.
+
+Worker processes: Separate Node.js workers handle jobs.
+
+Retries with exponential backoff: Handle failures.
+
+Priority queues: Process critical jobs first.
+
+Monitoring: Dashboard for job status and failures.
+
+Follow-up:
+
+How to scale workers?
+
+How to handle duplicate jobs?
+
+8. Designing a Logging & Monitoring System
+
+Scenario:
+You need full observability for a Node.js microservices system.
+
+Key Points:
+
+Structured logging: JSON logs for easier parsing.
+
+Centralized storage: ELK stack (Elasticsearch, Logstash, Kibana) or Datadog.
+
+Distributed tracing: OpenTelemetry, Zipkin, Jaeger.
+
+Metrics: CPU, memory, response time, error rate.
+
+Alerts: Thresholds or anomaly detection.
+
+9. Scaling a Node.js Application
+
+Scenario:
+Your Node.js app handles heavy CPU-bound operations.
+
+Design Considerations:
+
+Node.js is single-threaded → CPU-heavy tasks block event loop.
+
+Use worker threads or child processes for CPU tasks.
+
+Move tasks to microservices or external services.
+
+Use load balancers for horizontal scaling.
+
+Profiling: clinic.js, node --inspect to find bottlenecks.
+
+10. Designing a Notification System
+
+Scenario:
+Send notifications via email, SMS, and push notifications to millions of users.
+
+Design Points:
+
+Event-driven architecture: Microservices publish events (e.g., “user_registered”).
+
+Queue per channel: Separate queues for email, SMS, push.
+
+Retry & failure handling: Retry failed notifications with exponential backoff.
+
+Batching: Send bulk notifications efficiently.
+
+Scalability: Horizontal scaling for workers and queue consumers.
+
+
+
+Level 1 — Basics (Fundamentals)
+1. What is “state” in a web application?
+2. Why HTTP is stateless?
+3. How do we maintain state in Node.js?
+4. What is the difference between stateful and stateless applications?
+5. What is the difference between session and cookie?
+6. What is cookie-parser and what problem does it solve?
+7. What are HTTP-only cookies? Why are they important?
+8. What is the difference between server-side sessions vs token-based sessions?
+9. Where can we store session data in Node.js?
+10. What is express-session?
+🟨 Level 2 — Intermediate (Session + JWT + Security)
+11. How does express-session work internally?
+12. Why session breaks when you use Node.js cluster mode?
+13. What is the solution to maintain session in cluster mode?
+
+Sticky sessions
+
+Redis session store
+
+14. Drawback of sticky sessions?
+15. Why Redis is used for session storage?
+16. Explain JWT authentication.
+17. Difference between JWT vs Session?
+18. Can JWT be invalidated before expiry? How?
+19. What is token refresh flow?
+20. What is CSRF? How to protect cookies from CSRF?
+21. What is XSS? How to protect cookies?
+22. Why JWT is stateless but sessions are stateful?
+🟧 Level 3 — Advanced Node State Concepts
+23. What is distributed state?
+24. Why state becomes a problem in microservices architecture?
+25. How do microservices maintain state consistency?
+
+Event sourcing
+
+CQRS
+
+Distributed cache
+
+26. How to share user state across multiple Node servers?
+27. What is centralized session store?
+28. How Redis handles session expiration?
+29. Explain in-memory state vs external state store.
+30. Why in-memory store is not recommended in production?
+31. What happens if a Node.js process restarts — where does state go?
+32. How do you handle user-specific temporary state like shopping cart?
+33. How do you scale a Node.js app with sticky sessions?
+34. Drawbacks of sticky sessions when scaling horizontally?
+35. How do you invalidate cache correctly across multiple servers?
+36. What is distributed locking? When do we need it?
+🟥 Level 4 — Expert Level (Cluster, Load Balancer, Architecture)
+37. What is Node.js cluster mode and why sessions break in cluster?
+38. How do load balancers affect state?
+39. What is session affinity?
+40. Why do we need Redis or Memcached for session management?
+41. How session data replication works in distributed systems?
+42. What is sticky session cookie (AWS / Nginx)?
+43. Why sticky sessions are not suitable for microservices?
+44. How to move from session-based to token-based authentication for scaling?
+45. In a microservice environment, where do you store authentication state?
+46. Explain OAuth2 → JWT → Refresh tokens flow.
+47. How do you share state between different microservices securely?
+
+Message queues (Kafka, RabbitMQ)
+
+Redis pub/sub
+
+Event buses
+
+🟦 Practical Coding Questions
+48. Write Node.js code to create a session using express-session + Redis.
+49. Write JWT login + verify middleware.
+50. Create custom in-memory cache with TTL.
+51. Implement middleware to decode cookies and store session in req.user.
+52. Implement logout that invalidates JWT.
+53. Implement rate limiting using Redis.

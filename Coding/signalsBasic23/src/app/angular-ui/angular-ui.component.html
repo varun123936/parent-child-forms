@@ -1,0 +1,4 @@
+<h1>AI Chat</h1>
+<input [(ngModel)]="userInput" placeholder="Ask AI..." />
+<button (click)="sendPrompt()">Send</button>
+<p *ngIf="response">AI Response: {{ response }}</p>

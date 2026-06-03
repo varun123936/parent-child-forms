@@ -1,0 +1,19 @@
+﻿.center-page {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.center-card {
+  text-align: center;
+  max-width: 420px;
+}
+
+.code {
+  font-size: 4rem;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}

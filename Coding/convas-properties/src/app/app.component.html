@@ -1,0 +1,21 @@
+<div class="container-fluid mt-3">
+      <div class="row">
+
+        <!-- Left side: Canvas -->
+        <div class="col-8">
+          <app-canvas 
+            [fields]="fields()"
+            (selectField)="onSelectField($event)">
+          </app-canvas>
+        </div>
+
+        <!-- Right side: Properties Panel -->
+        <div class="col-4">
+          <app-properties-panel
+            [selectedField]="selectedField()"
+            (labelChange)="onLabelChange($event)">
+          </app-properties-panel>
+        </div>
+
+      </div>
+    </div>

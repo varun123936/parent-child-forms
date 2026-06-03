@@ -1,0 +1,52 @@
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-7 col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-3">Login</h1>
+          <p class="text-muted small mb-4">
+            Login with predefined DB users:
+            <strong>admin&#64;enquiry.com / admin123</strong>
+            or
+            <strong>agent&#64;enquiry.com / agent123</strong>
+          </p>
+
+          <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                class="form-control"
+                formControlName="email"
+                [class.is-invalid]="loginForm.controls.email.invalid && loginForm.controls.email.touched"
+              />
+              <div class="invalid-feedback">Please enter a valid email.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                class="form-control"
+                formControlName="password"
+                [class.is-invalid]="loginForm.controls.password.invalid && loginForm.controls.password.touched"
+              />
+              <div class="invalid-feedback">Password must be at least 6 characters.</div>
+            </div>
+
+            <div *ngIf="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+
+            <div class="d-grid gap-2 mt-4">
+              <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                {{ isSubmitting ? 'Signing in...' : 'Login' }}
+              </button>
+              <a routerLink="/home" class="btn btn-outline-secondary">Back to Home</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,55 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-semibold" routerLink="/home">EnquiryApp</a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarNav"
+      aria-controls="navbarNav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/enquiry-list" routerLinkActive="active">Enquiry List</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/submit-enquiry" routerLinkActive="active">Submit Enquiry</a>
+        </li>
+        <li class="nav-item" *ngIf="isAdmin()">
+          <a class="nav-link" routerLink="/enquiry-category" routerLinkActive="active">Categories</a>
+        </li>
+        <li class="nav-item" *ngIf="isAdmin()">
+          <a class="nav-link" routerLink="/enquiry-status" routerLinkActive="active">Statuses</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <ng-container *ngIf="currentUser$ | async as user; else loggedOut">
+          <span class="navbar-text text-white">Welcome, {{ user.name }}</span>
+          <button type="button" class="btn btn-light btn-sm" (click)="logout()">Logout</button>
+        </ng-container>
+
+        <ng-template #loggedOut>
+          <a routerLink="/login" class="btn btn-light btn-sm">Login</a>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="app-page">
+  <router-outlet></router-outlet>
+</main>

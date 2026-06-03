@@ -2,7 +2,7 @@ cdkDragDrop is an Angular CDK (Component Dev Kit) feature that allows you to dra
 
 cdkDrag → to make an element draggable
 
-cdkDropList → where elements can be dropped
+cdkDropList → where elements can be dropped or makes it a draggable drop zone
 
 (cdkDropListDropped) event → to detect drop and update data
 
@@ -20,5 +20,8 @@ In Angular CDK, if you want to drag between two lists, you must add:
 ✅ cdkDropListConnectedTo="['otherListName']"
 
 Otherwise, CDK treats them as isolated lists.
+
+Important:
+We store the form structure as JSON and dynamically generate HTML from it. This allows non-technical users to design forms visually and export them as standalone HTML files without writing code.
 
 

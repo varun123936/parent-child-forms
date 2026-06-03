@@ -1,0 +1,33 @@
+﻿<div class='app-shell'>
+  <header class='app-header'>
+    <div class='brand'>
+      <div class='logo'>{{ initials() }}</div>
+      <div>
+        <div class='title'>RBAC Control Room</div>
+        <div class='subtitle'>Angular 18 with mock auth</div>
+      </div>
+    </div>
+    <div class='session'>
+      <div class='user'>
+        <div class='name'>{{ user()?.fullName }}</div>
+        <div class='roles'>{{ (user()?.roles ?? []).join(' | ') }}</div>
+      </div>
+      <button class='ghost' type='button' (click)='logout()'>Log out</button>
+    </div>
+  </header>
+
+  <div class='app-body'>
+    <nav class='sidebar'>
+      <a routerLink='/dashboard' routerLinkActive='active' [routerLinkActiveOptions]='{ exact: true }'>Dashboard</a>
+      <a routerLink='/reports' routerLinkActive='active' *appHasPermission='permissions.VIEW_REPORTS'>Reports</a>
+      <a routerLink='/admin' routerLinkActive='active' *appHasRole='roles.ADMIN'>Admin</a>
+      <a routerLink='/settings' routerLinkActive='active' *appHasPermission='permissions.EDIT_SETTINGS'>Settings</a>
+      <a routerLink='/profile' routerLinkActive='active'>Profile</a>
+      <a routerLink='/403' routerLinkActive='active' class='hint'>403 Demo</a>
+    </nav>
+
+    <main class='content'>
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

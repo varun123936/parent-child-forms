@@ -1,0 +1,582 @@
+Checklist_FormerEmpcheck_PWD
+CONFIDENTIALITY UNDERTAKING
+CONSENT FORM  Contractors updated 22 April 2022_SZ_April 26 2022
+EAF India_template_compressed
+EPFO Form-2 Nomination & Declaration Form
+EPFO Form-11 Declaration Form
+Nexwave Employee Joining Form
+Night Shift
+
+1)What is tsconfig.json?
+A)tsconfig.json is a configuration file for the TypeScript compiler (tsc).
+
+👉 It tells TypeScript:
+How to compile .ts files
+Which files to compile
+Which files to include/exclude
+Which JavaScript version to generate
+How strict the type checking should be
+Without tsconfig.json, TypeScript doesn’t know how to convert TS → JS.
+
+2)What is tsconfig.app.json?
+A)tsconfig.app.json is a TypeScript configuration file specifically for your Angular application code.
+👉 It extends the base tsconfig.json and applies only to app source files (not tests, not tooling).
+
+3)What is tsconfig.spec.json?
+A)tsconfig.spec.json is the TypeScript configuration file used only for unit testing in an Angular application.
+👉 It controls how test files (*.spec.ts) are compiled and executed.
+
+4)What is angular.json?
+A)angular.json is the main configuration file for Angular CLI
+
+It tells Angular CLI:
+How to build the app
+How to run the app
+How to test the app
+Which files and settings to use
+Where output should go
+
+5)How to explain Angular build flow in interviews?
+A)When we run ng build, Angular CLI reads angular.json to get build configuration. It uses tsconfig.app.json to compile application TypeScript code. 
+Angular performs AOT compilation to convert templates into JavaScript at build time. Then bundling, minification, and tree-shaking are applied. 
+Environment files are replaced based on the build type, and the final optimized files are generated in the dist folder for deployment.
+
+ng build
+   ↓
+angular.json (build config)
+   ↓
+tsconfig.app.json
+   ↓
+TypeScript Compilation
+   ↓
+AOT Compilation
+   ↓
+Bundling & Optimization
+   ↓
+Environment Replacement
+   ↓
+dist/ folder (deploy)
+
+| Command    | What it does                       |
+| ---------- | ---------------------------------- |
+| `ng serve` | Builds in memory + serves          |Used only for development
+| `ng build` | Builds and writes files to `dist/` |Used for deployment
+
+Tree-shaking → “Not used”
+Dead Code Elimination → “Never executed”
+Minification → “Make it smaller”
+
+
+5)Angular work flow?
+A)Angular app starts from index.html, bootstraps via main.ts, loads the root module, renders the root component, and continuously updates the UI using change detection.
+                                                                        OR
+  Angular app starts from index.html, bootstrapped by main.ts, loads AppComponent, applies global configuration via app.config.ts, handles navigation through app.routes.ts, and renders feature components dynamically.
+                                                                        OR
+  Angular flow starts from main.ts, bootstraps the root component, loads components into index.html, handles routing, calls services for data, and updates the UI using change detection.
+
+index.html
+  ↓
+<app-root></app-root>
+  ↓
+main.ts bootstraps AppComponent
+  ↓
+Angular replaces <app-root>
+  ↓
+AppComponent template renders
+  ↓
+Router loads child components
+
+
+6)What is app.config.ts?
+A)app.config.ts is the centralized configuration file in Angular standalone applications used to register global providers such as routing, HTTP services, interceptors, and guards.
+
+7)Entry point?
+A)index.html is the entry point of the browser,
+main.ts is the entry point of the Angular application.
+
+8)what is app-root?
+A)<app-root> is the host element for an Angular application. Angular bootstraps the AppComponent and dynamically replaces <app-root> with the component’s rendered view and its child components.
+
+What APP_INITIALIZER can safely do
+APP_INITIALIZER lets you pause Angular bootstrap until some async work is finished.
+APP_INITIALIZER is a special Angular token that allows you to run code BEFORE the application starts.
+✔ Load environment config
+✔ Validate user session
+✔ Fetch feature flags
+✔ Setup global variables
+
+9)What is a Singleton Service?
+A singleton service is a service where only ONE instance is created and shared across the entire application.
+
+10)Difference between providers in component vs app.config?
+A)Providers in app.config.ts are global and shared across the entire application
+When to use app.config providers?
+✅ Services used across the app
+✅ Auth services
+✅ HTTP interceptors
+✅ Global guards
+✅ State management
+
+Providers in a component create a new instance for that component and its children.
+New UserService instance created
+Exists only for UserComponent
+Destroyed when component is destroyed
+When to use component-level providers?
+✅ Component-specific logic
+✅ Isolated state
+✅ Temporary data
+✅ Avoid shared state bugs
+
+| Feature        | `app.config.ts`    | Component Providers  |
+| -------------- | ------------------ | -------------------- |
+| Scope          | Whole app          | Component + children |
+| Instance count | Single (singleton) | New per component    |
+| Lifetime       | App lifetime       | Component lifetime   |
+| Shared state   | Yes                | No (isolated)        |
+| Use case       | Global services    | Local logic          |
+
+Same service in both places
+app.config.ts → UserService
+component → UserService
+
+👉 Component provider overrides global provider
+👉 Component gets its own instance
+
+1) what is angular?
+A)Angular is a binding framework which binds both model and view.
+
+2)Why angular?
+A)-> It helps us to build single page applications by using the concept of routing.
+  -> MVC Architecture: Angular is built using Model-View-Controller architecture, which helps developers to keep their code understandable and clean.
+                       Easier to maintain and scale complex web applications.
+  -> Two-way data binding: Using this we can establish automatic synchronization between model and view.
+  -> Dependency Injection: Easy to manage dependencies.
+  -> Typescript: Angular is written in typescript, which is a superset of javascript. It includes additional features such as access modifiers, abstract classes and interfaces.
+
+3)Dependency injection?
+A)It is an application design pattern where rather than creating object within the component,angular injects it via constructor.
+
+4)Typescript?
+A)Typescript is a superset of javascript. It is strongly typed language. Typescript allows developers to define type of a variable.
+  In typescript the type of variable is checked at compile time
+
+Notes: 1)compile time: this is the time when the code is compiled or translating from the human-readable code into machine readable instructions.
+                       compiler checks the syntax and semantics of the code and generates an executable file.
+       2)runtime: this is the time when compiled code is executed and run by the computer.
+       3)In Angular, a builder is command-line tool that is used to perform a specific task or set of tasks, such as building the application,testing the application
+         and deploying the application to the server
+
+5)Angular workflow?
+A)1)Angular.json file: It is the file which has various properties and configuration of your angular project. Inside this file,under the build section,you can see the options object.
+                       It has a reference to the main.ts file which tells the builder to start the app from there.
+  2)MAIN.TS file: It is the entry point of our application. The path/name of the main file can be changed but it should also be changed in angular.json file.
+                  Main.ts helps in creating browser environment for the application to run. Main.ts file calls the function bootstrapModule(AppModule) which tells the builder
+                  to bootstrap the app.
+  3)APP.MODULE.TS: This module is created using @NgModule decorator, which has declarations of all components. This file inturn bootstrap and kickstart AppComponent.
+  4)APP.COMPONENT.TS: This component is created using @Component decorator. This our root component. This component has a selector, which is a custom html tag to call the component
+                      and templateUrl and styleUrls.
+  5)INDEX.HTML: Before calling this file compiler will have all details about the components of the app. Since all components are known, the html file calls the root component 
+                which is AppComponent using <app-root> selector.
+
+6)What is module in angular?
+A)A module is a logical grouping of components,directives,services and other related code.
+To define module in angular, you use @NgModule directive. This decorater provides metadata about the module, such as the components,services and directives it contains.
+
+6)What is a Decorator?
+A)It adds metadata to the class.
+a decorator tells Angular what a class is and how it should be used.
+Types of Decorators in Angular
+1. Class Decorators- define the role of a class.
+2. Property Decorators- used to pass and receive data.
+3. Method Decorators- listen to events and execute methods.
+4. Parameter Decorators
+
+7)what is component?
+A)Component is a central point which binds view and model.
+  Component is a place where you write your binding code.
+
+8)What is service?
+A)It shares common logic between different components. @Injectable decorater is used to define service.
+
+9)What is directive?
+A)Directives change the behaviuor of html dom.
+
+10)Types of directives?
+A)1)Component directive 2)Attribute directive 3)Structural directive
+
+Actually, every component is a directive with a template attached.
+
+Angular treats @Component as a directive with a view.
+
+11)What is structural directive?
+A)Change the DOM layout by adding or removing DOM elements.
+
+12)What is attribute directive?
+A)Change the appearance or behaviour of an element.
+
+13)What is data binding?
+A)It defines how view and component communicate with each other.
+There are 4 types of bindings in angular:
+1.interpolation 2.Property binding 3.Event binding 4.Two-way binding
+
+14)Interpolation?
+A)It is a one way binding technique that is used to transfer data from component to the view.
+
+15)Property binding?
+A)It helps you to set values for properties of HTML elements.
+
+16)Event binding?
+A)It helps you to send event from view to the component.
+
+17)Difference between interpolation and property binding?
+A)->Interpolation converts the expression results to strings.
+  ->Property binding does not convert thr expression results to strings.
+If you want to set an element property to non string data value, property binding is used.
+
+18)Difference between attribute and property?
+A)Attribute values are once declare,that's final. But in case of properties,we can change DOM values at runtime.
+
+19)What is @input?
+A)It is a decorater that is used to mark a class property as an input property. It is used to pass data from parent to child component.
+
+20)What is @output?
+A)It is a decorater that is used to mark a class property as an output property. It can emit events to parent component using event binding.
+It is used to pass data from child to parent component.
+
+21)What is @viewchild?
+A)If we want to access the template information that is any element from the html file in the ts file we can choose view child concept.
+By using @viewchild we can achieve two things,
+  -> Accessing template of same component.
+  -> Accessing template of child component.
+
+22)What is static in @viewchild?
+A)The static option in @ViewChild controls when the reference is available. If I set static: true, Angular resolves the reference before ngOnInit(), which is useful when the element is always present in the DOM. If the element is inside a structural directive like *ngIf, I use static: false so Angular waits until the view is fully initialized in ngAfterViewInit().
+
+23)What is subject in angular?
+A)A Subject can be act both observable and observer,which means it can be used to emit values to one or many subscribers and also can be subscribed to any observable.
+
+24)What is behaviour subject?
+A)
+
+25)What is observable?
+A)
+
+26)What is rxjs?
+A)RXJS stands Reactive extensions for javascript. RxJs helps to handle async data stream with ease.
+
+27)Map operator in rxjs?
+A)In RxJS, the map operator is used to transform the values emitted by an Observable into a new set of values.
+
+28)MapTo in rxjs?
+A)In RxJS, the mapTo operator is used to transform each value emitted by an Observable into a single, predetermined value.
+
+Unlike the map operator, which transforms each value into a new value using a projection function, the mapTo operator simply replaces each value emitted by an Observable
+ with a single predetermined value.
+
+29)What is pipe() method?
+A)The pipe method is used to connect RxJS operators together.
+
+30)what is switchMap operator?
+A)It will try to resubscribe your observable by cancelling the previous subscription.
+
+31)Lifecycle Hooks?
+A)
+
+32)what is @HostListener?
+A)It is a decorator that allows you to listen for events on the host element. The host element is the element to which the directive is applied.
+                                                                 (or)
+In Angular, the @HostListener decorator allows you to listen to events on the host element of a component or directive
+
+33)Custom directive?
+A)A custom directive is a powerful feature of Angular that allows you to create your own reusable HTML attributes or elements with custom behavior.
+
+lL34)What is feature module?
+A)In larger application we can break our functionality and put them into a separate modules.
+
+35)Ways to load feature module?
+A) 1)Eager loader(default mechanism): All the modules loaeded first then application get started.
+   2)Lazy loadind: First application get started then modules will be loaded whenever they are needed
+   3)Pre loading:First application get started then modules will be loaded automatically.
+
+36)Lazy loading?
+A)Lazy loading is a technique used in Angular to improve the performance of applications by loading modules on demand instead of loading them all at once.
+ It allows you to split your application into smaller, more manageable chunks, which can be loaded only when needed, reducing the initial load time of the application.
+
+37)To implement lazy loading which command will you use to generate module?
+A)ng generate module lazy --route lazy --module app.module
+
+38)What is the purpose of router-outlet?
+A)Router-outlet dynamically render the content of components based on the current route.
+
+39)Can we have multiple router-outlet in angular?
+A)To use multiple router-outlet directives, you must specify a name for each router-outlet directive using the name attribute.
+For example:- <router-outlet name="main"></router-outlet>
+              <router-outlet name="sidebar"></router-outlet>
+
+const routes: Routes = [
+  { path: '', component: HomeComponent, outlet: 'main' },
+  { path: 'about', component: AboutComponent, outlet: 'main' },
+  { path: 'contact', component: ContactComponent, outlet: 'sidebar' },
+];
+
+40)what is difference between navigate and navigatebyurl in angular?
+A)The navigate() method takes an array of route segments as its first argument. Each segment in the array represents a part of the route.
+  The navigateByUrl() method, on the other hand, takes a URL string as its first argument. 
+
+41)What is routerLink?
+A)It allows you to define navigation path.
+
+42)What is the difference between routerLink and href in Angular?
+A)Href is the basic attribute provided by Html to navigate through pages which reloads the page on click. 
+routerLink is the attribute provided by angular to navigate to different components without reloading the page.
+
+43)There  is a json data with username and roles. Now i need to filter data based on role.How achieve thus in angular?
+A) const users = [
+  { username: 'John', roles: ['admin', 'user'] },
+  { username: 'Jane', roles: ['user'] },
+  { username: 'Bob', roles: ['admin'] },
+  { username: 'Alice', roles: ['user'] },
+];
+
+const filteredUsers = users.filter(user => user.roles.includes('admin'));
+
+44)Difference between constructor and ngOnInIt?
+A)
+
+45)Use cases of ngOninit?
+A)Some common use cases of ngOnInit include:
+
+   -> Initializing component properties
+   -> Fetching data from a server
+   -> Subscribing to observables
+
+46)There  is a json data with username and roles. Now i need to get only username without role. How to achieve this in angular?
+A)const users = [
+  { username: 'John', roles: ['admin', 'user'] },
+  { username: 'Jane', roles: ['user'] },
+  { username: 'Bob', roles: ['admin'] },
+  { username: 'Alice', roles: ['user'] },
+];
+
+const usernames = users.map(user => user.username);
+
+47)There  is a json data with username and roles. Now i need to change the color based on role and i need to display the data in ui using ngfor in angular?
+A)
+
+48)What is ngClass?
+A)It dynamically add or remove css classes to an element based on a set of conditions.
+
+49)what is ngStyle?
+A)It dynamically add styles to an element based on a set of conditions.
+
+50)What is any type?
+A)Using "any" can be useful in situations where you don't know the type of a value at compile-time.
+
+
+
+38)Different types of pipe?
+A)
+
+What is @Component in Angular?
+
+In Angular, everything is a class. But to tell Angular how to treat that class, we use decorators.
+
+@Component is a decorator that tells Angular:
+
+“Hey, this class is a UI component. It has an HTML template, styles, and logic.”
+
+Example:
+
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-hello',
+  template: `<h2>Hello {{ name }}</h2>`,
+  styles: ['h2 { color: blue; }']
+})
+export class HelloComponent {
+  name = 'Angular';
+}
+
+Line by line:
+
+@Component({...}) → Decorator function that attaches metadata to the class.
+
+selector → The custom HTML tag you can use (<app-hello></app-hello>).
+
+template or templateUrl → Defines the view (HTML).
+
+styles or styleUrls → Defines the CSS.
+
+class HelloComponent → Holds the data & logic (TS code).
+
+
+@Injectable({
+  providedIn: 'root'
+})  --> Creates one global instance at root level.
+
+@Injectable({ providedIn: 'any' }) --> Creates new instance for every lazy loaded module.
+
+
+
+Note: ->the 'of' operator creates an Observable that emits the values
+      ->the usecase of 'mapTo' is: Emitting a constant value after a delay.
+
+lifecycle hook
+A)Constructor  → Only inject services
+  ngOnChanges - Called when input property changes
+  ngOnInit - Runs ONCE after Angular has set up all the @Input() properties. The best place to fetch data.
+  ngDoCheck- Runs on EVERY change detection cycle.It will detect those where angular failed to detect.
+  ngAfterContentInit- Run when paraent componet project content into child component using <ng-content>.
+  ngAfterContentChecked- Runs everytime when projected content is checked.
+  ngAfterViewInit- Runs once when view is fully initialized.
+  ngAfterViewChecked- Runs everytime angular checks component's view for it's changes.
+  ngOnDestroy- Runs once just before Angular removes the component from the screen.
+
+How many directives
+Custom directive steps and where we do require - 
+component interaction
+What agile and water fall
+Rxjs operaters- fork,distinct
+What is intercepter
+what is error handling in centralized manner
+lazyloading
+Authguard
+change detection
+Different types of pipes - pure and impure
+Difference between observable and promise
+What is shared module
+What is providers
+
+
+1)what is the difference b/w Typescript and JavaScript?
+2)What are building blocks of a angular application?
+3)Different types of directive?
+4)What is the purpose of ngOnDestroy?
+5)What is selector?
+
+scenario based questions
+6)There is one radio group with 2 radio buttons A and B. When I select A, then A related content should load and when B vice versa?
+{ path: 'a', component: AComponent },
+  { path: 'b', component: BComponent },
+  { path: '', redirectTo: 'a', pathMatch: 'full' } // default
+
+7)Difference b/w navigate and navigateByUrl. snapshot and somethinelse?
+this.router.navigate(
+      [this.selectedComponent],   // route
+      {
+        queryParams: {            // query parameters
+          id: 101,
+          name: 'Varun'
+        }
+      }
+    );
+
+8)There are multiple api calls, I need to do 10 api calls. I need the response of all 10 api's collectively. Based on that response I need to call another api.
+9)Diff promise and observable?
+10)There is list of employees which has id,name,address,salary and other fields. So now to get employee list with only id and name?
+11)What if you face performance issue. What are the things you look into to rectify.
+12)There are 2 comp, comp A amd comp B. If I do some operation comp A and then some operation or change should reflect in comp B?
+
+13)Difference b/w template and reactive forms. When to use which?
+
+Q1: What's the main difference between sync and async validators?
+Answer: "Sync validators execute immediately and return results instantly, perfect for client-side validation like checking required fields or format. Async validators return Observables or Promises and are used when validation requires a server call, like checking username availability. The form shows a PENDING status during async validation."
+
+Q2: In what order do validators execute?
+Answer: "Sync validators execute first. Only if all sync validators pass will async validators run. This prevents unnecessary API calls if basic validation fails. For example, there's no point checking if an email exists in the database if it's not even a valid email format."
+
+Q4: How do you prevent multiple API calls during typing?
+Answer: "I use debounceTime and distinctUntilChanged operators. debounceTime waits for the user to stop typing before making the API call, and distinctUntilChanged ensures we only validate when the value actually changes."
+
+Q5: Can you have multiple async validators on one field?
+Answer: "Yes, you pass them as an array in the third parameter. They all run in parallel. For example, checking both username availability and validating against a blacklist."
+typescriptusername: ['',
+  [Validators.required],
+  [this.checkAvailability(), this.checkBlacklist()]
+]
+
+14)How to secure Angular App?
+A) 1) Use Route Guards: To Prevent unauthorized access to routes.
+   @Injectable({ providedIn: 'root' })
+export class AuthGuard implements CanActivate {
+  constructor(private authService: AuthService, private router: Router) {}
+
+  canActivate(): boolean {
+    if (this.authService.isLoggedIn()) {
+      return true;
+    }
+    this.router.navigate(['/login']);
+    return false;
+  }
+}
+
+  2)Use JWT for Authentication: Secure communication between frontend and backend.
+
+  XSS = attacker injects malicious script into a trusted website.
+
+15)What is micro front end in angular?
+16)Explain Angular Architecture. How it works?
+17)Have you created any custom directive?
+
+18)Authentication and Authorization. -->Role based gaurd
+A) 🔐 Authentication vs Authorization (Simple Definitions)
+
+Authentication: Checks who the user is (e.g., logging in).
+Authorization: Checks what the user is allowed to do (e.g., access admin page).
+
+AOT = Compiles your Angular app before sending to browser
+SSR = Renders HTML on server and sends to browser
+
+19)JIT vs AOT?
+A)JIT (Just-in-Time): Angular compiles your templates in the browser at runtime. Faster to start coding, but slower for users.
+  When you run ng serve, Angular ships raw templates + TypeScript to the browser.
+  The Angular compiler (@angular/compiler) runs inside the browser, converting templates into JavaScript
+  Larger bundle size, slower startup, and less secure (compiler code is shipped to the client).
+  Template binding errors are only know at runtime
+
+  AOT (Ahead-of-Time): Angular compiles your templates during build time. Slower builds, but faster apps in production because the browser gets already-compiled code
+  Compiles at build time: When you run ng build --prod, Angular uses the AOT compiler (@angular/compiler-cli) before deployment.
+  Templates are converted into efficient JavaScript before they reach the browser.
+  Smaller file size, faster startup, better security (no compiler shipped).
+  Template binding errors are will come know at build time
+
+20)Tree Shaking and Minification?
+A) Tree shaking removes unused code so your final app bundle is smaller.
+   Minification shrinks code by removing spaces, comments, and shortening names.
+
+21) Why Bootstrap Matters?
+A) Without bootstrap, Angular wouldn’t know where to start.
+   It defines the entry point of your app.
+   It ensures the root component is created and rendered.
+
+22)SSR vs CSR?
+A) SSR (Server-Side Rendering) in Angular means rendering your app’s HTML on the server before sending it to the browser.
+   Server-Side Rendering (SSR): Server pre-renders HTML → sends ready-made page → browser hydrates with Angular.
+Browser: Request page
+Server: Renders Angular → Sends full HTML
+Browser: Shows content immediately → Angular hydrates (fast)
+           OR
+Server pre-renders HTML for each route.
+Browser gets ready-made HTML.
+Angular then hydrates (activates) the page.
+
+   Angular apps run completely in the browser — this is called CSR (Client Side Rendering).
+   Client-Side Rendering (CSR): Browser downloads JavaScript → builds DOM → shows UI.
+Browser: Request page
+Server: Sends index.html (empty <app-root>)
+Browser: Downloads JS → Builds UI → Shows content (slow)
+      OR
+Browser loads empty HTML and Angular bundles (JS files).
+Angular runs in the browser.
+UI is created after JS loads.
+
+
+
+  
+ 
+
+
+
+ 
+                       

@@ -1,0 +1,174 @@
+*STAR Method (Ultra Simple)
+
+S – What was the problem?
+T – What was your role?
+A – What did you do?
+R – What happened in the end?
+
+1)Tell me about yourself?
+I am a Full-Stack Developer with around 4 years of experience working on Angular and Node.js enterprise applications. On the backend, I develop RESTful APIs using Node.js and Express.js,
+where I built a document generation system, optimized PDF size, and replaced a costly third-party vendor tool.
+On the Angular side, I optimized API calls using RxJS, managed shared state efficiently and created reusable components and 
+implemented the OnPush change detection strategy to minimize re‑renders and enhance application efficiency.
+I am currently upskilling myself in AWS and DevOps to improve my knowledge of how applications are deployed ansd how systems are managed.
+
+
+2)Can you tell me about a challenge you faced in a project and how you overcame it?
+
+3)What are your roles and responsibilities in your previous project?
+My responsibilities were developing frontend features using Angular, building backend APIs using Node.js, fixing bugs, and ensuring my work was delivered on time with good quality
+
+4)What are your day to day tasks?
+My day-to-day work included developing features, fixing bugs, testing my changes, and coordinating with the team. I also attended daily stand-up meetings and provided regular status updates.
+
+5)Why should we hire you?
+A)I am reliable, responsible, and willing to learn. I focus on quality and teamwork, and I am looking for a long-term role where I can contribute and grow with the organization.
+
+How do you handle feedback from your manager or peers?
+
+Answer:
+“I take feedback positively. I see it as a way to improve my work and learn. I try to apply the feedback in my future tasks.”
+
+8️⃣ How do you work with cross-functional teams?
+
+Answer:
+“I communicate clearly with frontend, backend, QA, and other teams. Regular updates and clear understanding of responsibilities help avoid confusion.”
+
+9️⃣ How do you handle multiple tasks at the same time?
+
+Answer:
+“I organize my work, set priorities, and focus on one task at a time. If workload increases, I communicate with the manager to align expectations.”
+
+
+1)Can you describe your experience with Node js and how it relates to this role?
+A) In my 4 years of experience as a software developer, I have extensively worked with Node.js, primarily in projects that required backend development and server-side scripting. My role at Capgemini involved developing applications that utilized Node.js for various functionalities, including generating dynamic content and handling server requests.
+One of the key projects I worked on was the Thunderhead Replacement Project, where I implemented server-side functionalities using Node.js. I developed a feature that allowed users to edit content using a rich-text editor, which was then processed on the server to generate high-quality PDFs. This required a deep understanding of Node.js to ensure efficient handling of requests and responses.
+Additionally, I implemented an auto-save feature that utilized Node.js to save user content at regular intervals. This not only improved user experience but also showcased my ability to leverage Node.js for real-time data management. I believe these experiences align well with the requirements of the Senior RPA Developer role, particularly in terms of automation and API development.
+
+2)What strategies do you use for debugging and optimizing Node js applications?
+3)Can you discuss your experience with automation and how it applies to this role?
+
+Are you comfortable with long-term projects?
+
+----------------------------------------------------------------------------------------------------------------------------------------
+Q1. Tell me about a challenging project you worked on
+⭐ Simple STAR Answer
+
+Situation:
+In my project, the client was using a third-party PDF tool that was very costly and hard to change.
+
+Task:
+I was asked to help build a cheaper and flexible in-house solution.
+
+Action:
+I designed a Node.js service to generate PDFs and used TinyMCE so business users could edit content easily.
+
+Result:
+The client removed the third-party tool, saved a lot of cost, and the new system was used across many teams.
+
+Q2. Tell me about a time you improved performance
+⭐ Simple STAR Answer
+
+Situation:
+Users complained that the Angular application was slow, especially while loading data.
+
+Task:
+My responsibility was to improve performance without changing the backend.
+
+Action:
+I optimized API calls using RxJS and improved state handling using Angular Signals.
+
+Result:
+Page load time reduced and users noticed the application was much faster.
+
+Q3. Tell me about a time you solved a production issue
+⭐ Simple STAR Answer
+
+Situation:
+Multiple users were editing the same document at the same time, which caused data overwrite.
+
+Task:
+I had to stop users from editing the same document together.
+
+Action:
+I implemented a locking mechanism in the backend that allowed only one user to edit at a time.
+
+Result:
+Data issues stopped completely and users trusted the system more.
+
+Q4. Tell me about a time you worked with different teams
+⭐ Simple STAR Answer
+
+Situation:
+Our system had to follow strict business and compliance rules.
+
+Task:
+I worked closely with business and QA teams to validate document output.
+
+Action:
+I reviewed requirements, explained technical limits, and fixed issues based on feedback.
+
+Result:
+The solution was approved without major rework and delivered on time.
+
+Q5. Tell me about a time you helped or guided someone
+⭐ Simple STAR Answer
+
+Situation:
+New developers joined our team and were not familiar with the project.
+
+Task:
+I was responsible for helping them understand the system.
+
+Action:
+I guided them during code reviews and explained logic during daily work.
+
+Result:
+They became confident and started contributing independently.
+
+Q6. Tell me about a time you improved user experience
+⭐ Simple STAR Answer
+
+Situation:
+Users were confused when PDF generation took time without any message.
+
+Task:
+I needed to improve user experience.
+
+Action:
+I added loading indicators and clear messages in the UI.
+
+Result:
+Users understood the process better and support issues reduced.
+
+How to reuse these answers (IMPORTANT)
+
+You only need 3 stories:
+
+PDF system replacement
+
+Performance improvement
+
+Locking mechanism
+
+Q7. Any questions?
+A. Is the project more development-focused or support-focused?
+   Is this project is more about development-focused or support-focussed.
+
+8. How do you handle conflicts in a team?
+A. I handle conflicts by staying calm, listening to everyone’s perspective, and working together to find a fair solution.
+
+------------------------------------------------------------------------------------------------------------------------------------------
+
+Dear HR Team,
+
+Thank you very much for offering me the Software Engineer position. I truly appreciate the opportunity and the time invested during the hiring process.
+
+After careful consideration of my long-term career goals, I have decided to pursue another opportunity that aligns more closely with my career path. Hence, I regret to inform you that I will not be able to proceed with the joining on the scheduled date.
+
+I sincerely thank you for your support and understanding.
+
+Wishing Nexwave continued success.
+
+Best regards,
+Rameshwaram Varun Teja

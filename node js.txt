@@ -1,0 +1,851 @@
+https://lnkd.in/g8v3NQTP
+
+The time between the start of the block and the actual declaration is called the Temporal Dead Zone.
+
+JWT vs HMAC
+HMAC is used to verify the authenticity and integrity of messages, while JWT is used to represent authenticated user identity and authorization.
+
+Jasypt encrypts configuration secrets, bcrypt securely hashes user passwords, and crypto provides general security functions like hashing, encryption, and data integrity.
+
+JWT protects identity.
+HMAC protects data.
+
+JWT is for authentication and authorization.
+HMAC is for payload integrity.
+In sensitive APIs, we use both together.
+
+HMAC = ensures the messages between gateway ↔ backend are authentic and untampered.
+
+| Feature           | JWT | HMAC |
+| ----------------- | --- | ---- |
+| Authentication    | ✅   | ❌    |
+| Authorization     | ✅   | ❌    |
+| Data integrity    | ❌   | ✅    |
+| Detects tampering | ❌   | ✅    |
+| Stateless         | ✅   | ✅    |
+| Used in payments  | ❌   | ✅    |
+
+| Scenario              | JWT       | HMAC      |
+| --------------------- | --------- | --------- |
+| JWT modified          | ✅ Detects | ❌         |
+| Request body modified | ❌ Misses  | ✅ Detects |
+| Headers modified      | ❌ Misses  | ✅ Detects |
+| Payments              | ❌         | ✅         |
+
+
+Conducted rigorous testing and debugging of RxJS-based state management, achieving 92% code coverage and resolving 100+ bugs, which improved overall system reliability by 25%.
+
+One-Line Difference (Common Interview Trap)
+Resilience → Recover from failure
+Reliability → Avoid failure
+
+| Feature        | `var`                              | `let`                                 | `const`                               |
+| -------------- | ---------------------------------- | ------------------------------------- | ------------------------------------- |
+| Scope          | **Function-scoped**                | **Block-scoped** (`{ }`)              | **Block-scoped** (`{ }`)              |
+| Hoisting       | ✅ Yes (initialized as `undefined`) | ✅ Yes (but in **Temporal Dead Zone**) | ✅ Yes (but in **Temporal Dead Zone**) |
+| Redeclaration  | ✅ Allowed                          | ❌ Not allowed in same scope           | ❌ Not allowed                         |
+| Reassignment   | ✅ Allowed                          | ✅ Allowed                             | ❌ Not allowed                         |
+| Initialization | Optional                           | Optional                              | Mandatory at declaration              |
+
+Ajax: A technique to make asynchronous HTTP requests without page reload.
+
+Axios:
+1. Automatic Json parsing.
+2. Automatic error handling(Throws an error automatically)
+3. axios.interceptor will automatically adds configuration or authentication or logging on every http request.
+
+response.json() reads and parses the response body stream into a JavaScript object.
+
+// That's it! res.json() handles:
+  // ✅ Converting object to JSON string
+  // ✅ Setting Content-Type header
+  // ✅ Sending response to browser
+
+1)what is e.preventDefault()?
+A)
+
+1)Difference between BLOB and CLOB?
+
+2)Purpose of outFormat: oracledb.OUT_FORMAT_OBJECT
+By default, when you run a query with the OracleDB driver:
+
+Results are returned as arrays of arrays (each row is an array, each column is an element).
+Example:
+
+js
+const result = await conn.execute("SELECT id, name FROM users");
+console.log(result.rows);
+// [ [1, 'Varun'], [2, 'Teja'] ]
+That’s fine for small queries, but it’s hard to read and you need to remember column positions.
+
+When you set:
+
+js
+{ outFormat: oracledb.OUT_FORMAT_OBJECT }
+Each row is returned as a JavaScript object, with column names as keys.
+Example:
+
+js
+const result = await conn.execute(
+  "SELECT id, name FROM users",
+  [],
+  { outFormat: oracledb.OUT_FORMAT_OBJECT }
+);
+console.log(result.rows);
+// [
+//   { ID: 1, NAME: 'Varun' },
+//   { ID: 2, NAME: 'Teja' }
+// ]
+✅ Why It’s Useful
+Readability: You can access row.NAME instead of row[1].
+
+Maintainability: If you change the query order, your code still works.
+
+Integration: Easier to send objects directly via res.json() in Express.
+
+Consistency: Matches how most ORMs and APIs return data.
+
+3) What res.json() Does
+res.json(data) in Express:
+Calls JSON.stringify(data) to convert your JavaScript object/array into a JSON string.
+Sets the response header Content-Type: application/json.
+Sends the JSON string back to the client.
+
+ChatGpt - Explain TitleCasePipe
+1.what is signed cookies. Wgy it is needed. How to secure cookies explain from scratch.
+
+20
+Note:- this --> refers to the current object.
+       this --> How function is called.(window.fun or person.fun)
+       The value of this is determined by how a function is called.
+       Inside function this value depends on strict / non strict mode. In non strict mode, this is window and in strict mode this is undefined.
+       Window is a global object. Person is local object.
+       Whenever we keep + symbol infront of Boolean, string then it will convert numeric value. Ex: +true => 1.
+       How to find type => typeof +true is number.
+       1+"2"=12
+       typeof [] is object.
+       Shadowing works for Global-Block, Script-block not for Global-Script.
+
+In JavaScript, functions are first-class objects. This means:
+You can assign properties to them just like you would with any object.
+fruit.name = "Mango" adds a custom property name to the function object fruit.
+
+A generator function is a special type of function in JavaScript that can be paused and resumed during its execution.
+A generator is a special JavaScript function that can pause and resume using yield and next().
+Generators are memory-efficient since they yield values one by one.
+Generators are useful when you don’t need all results at once.
+They let you yield one value at a time, save memory, and control iteration — great for large data streams or asynchronous tasks.
+Generators are extremely useful for memory-efficient, on-demand data processing.
+For example, in Node.js I can use a generator to read a huge file line-by-line using fs.createReadStream and readline, yielding one line at a time — instead of loading the entire file into memory.
+
+What is a Buffer?
+A Buffer is a temporary memory store used in Node.js  to handle binary data (raw bytes).
+Buffers let JavaScript read, write, and manipulate raw bytes directly.
+
+What is Stream?
+Streams allow Node.js to process large data efficiently by handling it in chunks instead of loading everything into memory.
+
+Real Production Example (File Upload API)
+app.post("/upload", (req, res) => {
+  const writeStream = fs.createWriteStream("file.pdf");
+
+  req.pipe(writeStream);
+
+  writeStream.on("finish", () => {
+    res.send("Upload complete");
+  });
+});
+✔ Handles large files
+✔ No memory spike
+✔ Production-safe
+
+Streams + HTTP (Very Important)
+Streaming download
+app.get("/download", (req, res) => {
+  fs.createReadStream("video.mp4").pipe(res);
+});
+✔ Fast
+✔ Memory efficient
+
+Backpressure: writable slower than readable
+pipe(): handles backpressure automatically
+Streams: process data in chunks
+Buffer: holds full data in memory
+
+Production-Ready PDF Generation API
+app.post("/generate-pdf", (req, res) => {
+  const { title, customerName, invoiceNumber, items } = req.body;
+
+  // 1️⃣ Create PDF document
+  const doc = new PDFDocument({ margin: 50 });
+
+  // 2️⃣ Set response headers
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename=${invoiceNumber}.pdf`
+  );
+
+  // 3️⃣ Pipe PDF stream to response
+  doc.pipe(res);
+
+  // 4️⃣ PDF Content
+  doc
+    .fontSize(20)
+    .text(title, { align: "center" })
+    .moveDown();
+
+  doc
+    .fontSize(12)
+    .text(`Customer: ${customerName}`)
+    .text(`Invoice No: ${invoiceNumber}`)
+    .moveDown();
+
+  // Table Header
+  doc.fontSize(12).text("Items:", { underline: true }).moveDown();
+
+  let total = 0;
+
+  items.forEach((item, index) => {
+    doc.text(`${index + 1}. ${item.name} - ₹${item.price}`);
+    total += item.price;
+  });
+
+  doc.moveDown();
+  doc.text(`Total Amount: ₹${total}`, { bold: true });
+
+  // 5️⃣ End PDF
+  doc.end();
+});
+
+Pdfkit lets you stream the PDF in chunks.
+doc.pipe(res);
+✔ PDF is generated chunk by chunk
+✔ No full PDF stored in memory
+✔ Handles large PDFs safely
+
+In our Thunderhead replacement project, we built a document generation system using Node.js and PDFKit. The API accepts JSON input, generates PDFs using streaming, optimizes file size using image compression
+
+Pure Function: Same inputs → Same outputs, no side effects.
+Impure Function: Can have different outputs with the same inputs, has side effects.
+
+19)What is Promise Chaining?
+A)Promise chaining means linking multiple .then() calls together so that each one runs after the previous promise is resolved.
+  Promise chaining is useful when you need to perform multiple asynchronous tasks in a specific order,
+
+20)What is event delegation?
+A)
+
+21)What is closure?
+A)A closure is a function that remembers environment in which it was created even after the outer function has finished executing.
+A closure happens when an inner function remembers variables from its outer function even after the outer function has finished executing.
+Even though outer() is done, bigData is still in memory because the inner function inner() is holding a reference to it.
+This is how closures can cause memory leaks — especially if they capture large objects, DOM nodes, or timers.
+
+21)How to avoid memory leaks due to closure?
+A)Closures can cause memory leaks when they hold references to variables that are no longer needed, preventing garbage collection.
+To avoid this, remove event listeners, clear intervals, set unused references to null, avoid capturing large objects in closures, and use WeakMap when appropriate.
+
+21)What is Garbage Collection in JavaScript?
+A)JavaScript GC uses the reachability algorithm.
+  JavaScript automatically removes (frees) memory that is no longer needed, using a process called Garbage Collection.
+  If an object cannot be reached from the global root or any active references, it becomes eligible for garbage collection.
+  Closures, event listeners, or global variables can prevent GC if they keep references alive.
+Process:
+
+Mark: Start at roots, mark reachable objects
+Sweep: Remove unmarked objects
+Free up memory
+
+22)What are Higher order functions?
+A)Higher order functions are the functions that can either take other functions as an argument or return a function as a result.
+function greet(name) {
+  return "Hello " + name;
+}
+
+function processUser(callback) {
+  return callback("Varun");
+}
+
+processUser(greet);
+
+
+22)what is event propagation?
+a)Event propagation is the way events travel through the DOM (Document Object Model) when an event (like a click) happens. 
+  when you trigger an event, it can "travel" through multiple elements in the DOM (Document Object Model) in two main ways:
+
+23)Event bubbling and Event capturing?
+A)In Event bubbling, the event starts from the clicked element and goes upward to its parents. It is a default behaviour.
+  In Event capturing, the event starts from the topmost parent and goes downward to the clicked element. 
+  Ex:- element.addEventListener('click', handler, true); // capturing
+  
+23)What is Event Delegation in JavaScript?
+A)Event delegation is a technique where you attach a single event listener to a parent element, and handle events for its child elements using event bubbling.
+
+24)What are template literals in javascript?
+A)These are used to embed variables and expressions directly into a string making the code more readable and flexible.
+
+25)How to handle errors globally in node js?
+A) process.on('uncaughtException', (err) => {
+   console.error('Uncaught Exception:', err);
+   process.exit(1); // Optional: exit the app
+ });
+
+26)What is promise.all([])?
+A)->Promise.All is a method that allows you to run multiple asynchronous operations or promises concurrently.
+  ->This method takes array of promises as input and returns a new promise.
+  ->This new promise will be fullfilled when all the promises in input array are fullfiled and it will be rejected if any of the promises in the array
+    are rejected
+
+When to Use Promise.all([]):
+Concurrent Operations: Use Promise.all() when you need to perform multiple asynchronous tasks concurrently and want to wait for all of them to finish.
+All-or-Nothing: If you need all operations to succeed before continuing, since Promise.all() fails fast (if one promise fails, the entire Promise.all() fails).
+
+What is Promise.race()?
+It runs multiple promises in parallel and returns the result of the first one that finishes — whether it’s a success or a failure.
+ 
+28)What is async/await in JavaScript?
+A)async keyword is used to declare a function that returns a Promise.
+  await is used inside an async function to pause execution until the Promise is resolved or rejected.
+
+29)what is promise?
+A)A Promise is an object that represents the eventual completion (or failure) of an asynchronous operation and its resulting value.
+                                                            OR
+  A Promise represents something that will finish in the future.
+
+30)call,apply and bind?
+A)call(): Invokes a function immediately with a specified this value and arguments passed individually.
+apply(): Invokes a function immediately with a specified this value and arguments passed as an array.
+bind(): Returns a new function with a specified this value and optional preset arguments, without invoking it immediately.
+
+31)Diff b/w const and object.freeze?
+
+32)What is first class function?
+
+33)What is spread operater?
+A)It allows us to spread the values of an array.
+Spread (...): Expands elements.
+
+34)What is rest parameter?
+A)It allows us to pass indefinite number of parameters to a function.
+Rest (...): Collects elements into an array.
+Rest is alternative to arguements object.
+It support arrow functions.
+
+35)What is Destructuring in JavaScript?
+Destructuring is a convenient way to extract values from arrays or properties from objects and assign them to variables. It makes your code cleaner, more readable, and expressive.
+
+1)shallow copy vs deep copy
+
+What is JSON.stringify()?
+👉 JSON.stringify() converts a JavaScript object into a JSON string
+
+Why is JSON.stringify() needed?
+Because:
+You cannot send objects directly over HTTP
+You cannot store objects directly in files, localStorage, or DB
+Servers understand text, not JS objects
+
+2)What is callback?
+A)A callback is a function that is passed as an argument to another function and it’s called when that function finishes its task.
+  Disadvantages: Callback hell(nested callbacks). Harder to read and maintain.
+
+3)Inheritance in javascript class => Extends and Super keyword
+
+4)Normal function and arrow function => how this behaves
+A) this --> refers to the current object.
+   this --> How function is called.(window.fun or person.fun)
+   Window is a global object. Person is local object.
+   Normal function will have it's own this 
+   Arrow function don't have it's own this
+
+In a normal function, this depends on how the function is called.
+If called in the global scope, this refers to the global object (window in browsers).
+If called as a method of an object, this refers to that object.
+
+In an arrow function, this is not dynamic.
+It inherits this from its surrounding (lexical) scope.
+It does not have its own this.
+
+5)what is destructuring?
+A)Destructuring is a feature in JavaScript that lets you unpack values from arrays or objects into individual variables in a clean and readable way.
+
+6)What is first class function?
+A)It is a function that can be treated as value.
+They have the ability to be stored in the variables, passed as parameters and arguments. They can also be returned in the function.
+
+35)What is Higher Order Function?
+A)HOF are special category of functions that either accepts function as an argument or returns a functions as its result.
+map()Transforms each element in an array
+filter()Filters elements based on a condition
+reduce()Reduces array to a single value
+let arr = [{ X: 1 }, { X: 2 }, { X: 2 }];
+
+let sum = arr.reduce((acc, obj) => acc + obj.X, 0);
+
+console.log(sum); // Output: 5
+forEach()Executes a function for each element
+
+
+1. Call Stack
+The call stack is where JavaScript keeps track of function calls. It operates on a Last In, First Out (LIFO) principle.
+Example:
+JavaScriptfunction greet() {  console.log("Hello");}function welcome() {  greet();  console.log("Welcome");}welcome();Show more lines
+Execution Flow:
+
+welcome() is pushed to the stack.
+Inside welcome(), greet() is called → pushed to the stack.
+console.log("Hello") runs → greet() is popped.
+console.log("Welcome") runs → welcome() is popped.
+
+📌 Key Point: The call stack handles synchronous code.
+
+⏳ 2. Callback Queue (Task Queue)
+This is where asynchronous callbacks (like setTimeout, DOM events) wait until the call stack is empty.
+Example:
+JavaScriptconsole.log("Start");setTimeout(() => {  console.log("Timeout");}, 0);console.log("End");Show more lines
+Output:
+Start
+End
+Timeout
+
+Why?
+
+setTimeout is asynchronous.
+Its callback goes to the callback queue.
+Only when the call stack is empty, the event loop pushes it to the stack.
+
+📌 Key Point: Callback queue is for macrotasks like:
+
+setTimeout
+setInterval
+setImmediate
+I/O operations
+UI rendering
+
+
+⚡ 3. Microtask Queue
+Microtasks are higher priority than macrotasks. They run right after the current task, before any macrotasks.
+Common Microtasks:
+
+Promise.then
+MutationObserver
+queueMicrotask
+
+Example:
+JavaScriptconsole.log("Start");Promise.resolve().then(() => {  console.log("Microtask");});setTimeout(() => {  console.log("Macrotask");}, 0);console.log("End");Show more lines
+Output:
+Start
+End
+Microtask
+Macrotask
+
+📌 Key Point: Microtasks are processed before macrotasks, even if both are scheduled at the same time.
+
+
+🔁 Event Loop: The Orchestrator
+The event loop constantly checks:
+
+Is the call stack empty?
+If yes, process all microtasks.
+Then process one macrotask from the callback queue.
+Repeat.
+
+
+11)How does scope gets determined in javascript?
+A)scope refers to the accessibility of variables, functions, and objects in different parts of your code.
+  Whenever EC created a lexical environment is created.
+  lexical environment means local memory along with the lexical environment of it's parent.
+  The mechanism of searching variables in the subsequent lexical environments is known as Scope Chain.
+
+scope chain: If a variable isn’t found in the current scope, JavaScript looks upward through parent scopes — until it reaches the global scope.
+lexical scope — the scope is determined by where the function is written, not where it’s called.
+
+12)Pure function and call, Apply and Bind, Currying?
+
+13)How to chain multiple promises?
+
+
+14)What is Cloning in JavaScript?
+A)Cloning means creating a copy of an object or array.
+
+Shallow Clone: Copies only the top-level properties. Nested objects are still shared between the original and the clone.
+Deep Clone: Copies everything, including nested objects, so the clone is completely independent of the original.
+
+Cloning is useful when:
+
+You want to preserve the original object while modifying the copy.
+You want to avoid unintended side effects from shared references.
+You need to pass data safely between components or functions.
+
+15)What is optional chaining?
+A)Optional chaining is a safe way to access nested object properties, even if the property does'nt exist.
+
+Currying is a technique in JavaScript where a function is transformed so that it takes one argument at a time, returning a new function for each argument until all are provided.
+🔹 One-line definition:
+
+Currying is the process of converting a function with multiple arguments into a series of functions that each take a single argument.
+
+16)Purpose of Closure?
+A)1. Data Encapsulation: Closures allow you to create private variables that can't be accessed directly from outside a function.
+
+  2. Maintaining State Between Function Calls: Closures help maintain state without using global variables.
+  Ex: function clickCounter() {
+  let count = 0;
+
+  return function () {
+    count++;
+    console.log(`Button clicked ${count} times`);
+  };
+}
+
+const trackClick = clickCounter();
+trackClick(); // Button clicked 1 times
+trackClick(); // Button clicked 2 times
+
+  3. Function Factories: In form validation, you can create reusable validators.
+function createValidator(minLength) {
+  return function (input) {
+    return input.length >= minLength;
+  };
+}
+
+const validateUsername = createValidator(5);
+console.log(validateUsername("Varun")); // true
+console.log(validateUsername("Teja"));  // false
+
+17)How does javascript handle memory management?
+A)
+
+18)Show memory leaks examples. How to avoid it?
+A)
+
+19)What is javascript strict mode?
+A)
+
+20)Explain the observer pattern?
+A)The Observer Pattern is a design pattern where one object (the subject) maintains a list of dependent objects (observers) and notifies them automatically when its state changes.
+  A pattern where observers automatically get notified when the subject’s state changes.
+
+21)You might hear about async and differ in the loading scripts. Async and defer?
+
+22)What are the array methods in javascript?
+
+23)What are the object methods?
+
+24)Difference between null and undefined?
+
+25)Garbage collector?
+
+26)Debounce?
+A)You want to trigger an API call only after the user stops typing for 500ms.
+                            OR
+  Used to limit how often a function runs (e.g., search input).
+
+Debounce → Wait & run once
+
+Throttle → Run at fixed speed
+
+Rate limit → Block after limit
+
+27)What is a Session?
+A)A session is a small piece of data stored on the server to remember the user between requests.
+
+HTTP is stateless
+This means:
+Every request is new. The server does not remember who you are.
+
+✔ Session fixes this
+When you log in:
+
+Server creates a session → stores your login info
+Server gives your browser a session ID
+You send this session ID with every request
+Server uses it to identify you
+
+28)What are Sticky Sessions?
+A)When your app runs on multiple servers (or multiple Node.js cluster workers), requests may go to different servers.
+  Sticky session ensures all requests from ONE user always go to the SAME server/worker.
+
+29)What is express-session?
+A)express-session is a Node.js / Express middleware used to store user session data on the server.
+
+30)Why does session break in Cluster Mode?
+A)Because each cluster worker has its own memory, so the session stored in one worker is not available to other workers.
+
+In cluster mode, Node.js creates multiple worker processes to utilize all CPU cores.
+Each worker has its own memory and its own event loop.
+If you store session data in memory (default express-session store), it gets saved only in one worker.
+But on the next request, the load balancer may send the user to a different worker, which does not have that session data.
+So the session appears to be lost.
+
+How to Fix?
+
+Use a shared session store such as:
+
+Redis
+MongoDB
+MySQL
+Memcached
+
+5. What is Backpressure in Streams?
+Scenario:
+You are reading a large file and sending response. Response becomes slow.
+
+Explanation:
+Backpressure = When data is produced faster than consumed.
+
+Use:
+readableStream.pipe(writableStream);
+Node handles backpressure automatically.
+
+6. How do you secure Node.js APIs?
+
+Scenario:
+Your API is getting hit repeatedly causing DB overload.
+
+Key Security Implementations:
+Rate Limiting (express-rate-limit or Redis-counter)
+JWT rotation + expiration
+Input validation (Joi/Zod)
+Helmet for HTTP header protection
+CORS config properly
+
+9. What is the difference between process.nextTick() vs setImmediate()?
+| Function             | Executes In                     |
+| -------------------- | ------------------------------- |
+| `process.nextTick()` | Before next event loop phase    |
+| `setImmediate()`     | End of current event loop cycle |
+
+
+7. How do you design a microservices architecture in Node.js?
+Scenario:
+Your application is growing; pages like dashboard load slowly due to shared DB + large responses.
+
+Answer:
+Break service by domain (Auth Service, Notification Service, User Service)
+Use message queue for communication (Kafka / RabbitMQ / Redis Streams)
+Use API Gateway for routing & auth
+
+31)What is cookie-parser?
+
+32)Node js folder structure
+A)Node.js project follows a layered architecture where routes handle URLs, controllers manage requests, services contain business logic, middleware ensures security, and app.js acts as the entry point to start the server and wire everything together.
+
+33)oauth 2.0 in node js?
+
+34)How Do We Maintain State in Node.js?
+A)Since HTTP is stateless, Node.js applications must explicitly manage state.
+  State in Node.js is maintained by sending state information with every request or by storing it externally.
+
+1. Cookies 🍪 (Client-Side State)
+How it works
+Server sends a cookie
+Browser stores it
+Cookie is sent automatically with every request
+
+Pros
+✔ Simple
+✔ Automatic browser support
+
+Cons
+❌ Limited size
+❌ Security risks if not protected
+
+2. Sessions (Server-Side State)
+How it works
+Server stores user data in memory / DB
+Client stores only a session ID
+Session ID maps to server data
+
+3. JWT (Stateless Authentication) 🔑
+How it works
+Server generates a signed token
+Token contains user state
+Client sends token in headers
+
+4. Database-Based State
+How it works
+User state stored in DB
+Retrieved on demand
+
+Stateful vs Stateless Applications
+Stateful Application
+Remembers previous interactions with the client.
+
+Stateless Application
+Does NOT remember previous interactions; every request is independent.
+
+Stateful (Session-Based)
+Client → Session ID → Server → Stored User State
+
+Stateless (JWT-Based)
+Client → JWT → Server (verifies only)
+
+Stateful Login
+Server creates session
+Stores user info in memory/DB
+Client gets session ID
+
+Header – token type & algorithm
+Payload – user data (id, role, etc.)
+Signature – prevents tampering
+
+How JWT works (flow)
+User logs in
+Server validates credentials
+Server generates JWT
+Client stores JWT
+Client sends JWT in headers
+Server verifies JWT signature
+
+Stateless Login
+Server issues JWT
+Client sends token with every request
+No server memory required
+
+| Aspect           | Stateful               | Stateless          |
+| ---------------- | ---------------------- | ------------------ |
+| Memory           | Server stores state    | No server state    |
+| Scalability      | Harder                 | Easier             |
+| Load balancing   | Sticky sessions needed | Simple             |
+| Performance      | Session lookup         | Token verification |
+| Failure handling | Session loss possible  | Resilient          |
+| Example          | HTTP sessions          | REST APIs          |
+
+
+34)What is the difference between session and cookie?
+A)Cookie
+Small data stored in the browser (client side).
+
+Session
+User data stored on the server side, identified by a session ID.
+
+How Cookie Works
+
+Server sends cookie
+
+Set-Cookie: user=101
+
+Browser stores it
+
+Browser sends cookie with every request
+
+✔ Stored on client
+❌ Can be modified by user if not protected
+
+🔁 How Session Works
+
+User logs in
+
+Server creates session object
+
+Server sends session ID (cookie)
+
+Browser sends session ID on every request
+
+Server fetches session data
+
+✔ Data stays on server
+✔ More secure
+
+Relationship Between Cookie & Session
+
+📌 Sessions usually depend on cookies
+Cookie stores session ID
+Session stores actual user data
+
+| Feature       | Cookie              | Session                   |
+| ------------- | ------------------- | ------------------------- |
+| Storage       | Client (Browser)    | Server                    |
+| Data size     | ~4 KB               | Larger                    |
+| Security      | Less secure         | More secure               |
+| Expiry        | Fixed expiry        | Expires on logout/timeout |
+| Server memory | ❌ No               | ✔ Yes                    |
+| Scalability   | High                | Lower                     |
+| Used for      | Preferences, tokens | Authentication            |
+
+| Feature          | JWT    | Session |
+| ---------------- | ------ | ------- |
+| Stateless        | ✅      | ❌       |
+| Scalable         | ✅      | ❌       |
+| Immediate logout | ❌      | ✅       |
+| Token size       | Large  | Small   |
+| Security control | Medium | High    |
+
+Session:
+1️⃣ User logs in
+2️⃣ Server creates session (stored in memory / Redis / DB)
+3️⃣ Server sends session ID in a cookie
+4️⃣ Browser sends cookie on every request
+5️⃣ Server uses session ID to identify user
+
+More secure than JWT
+Easy logout & revocation
+
+| Feature          | Session     | JWT        |
+| ---------------- | ----------- | ---------- |
+| Logout           | ✅ Immediate | ❌ Not easy |
+| Revocation       | ✅ Yes       | ❌ No       |
+| Token theft risk | Low         | High       |
+| Server control   | Full        | None       |
+
+Access Token + Refresh Token using HttpOnly cookies.
+
+PART 1️⃣ — Steps (Line by Line)
+Step 1: User logs in
+
+User sends username/password
+
+Server validates credentials
+
+Step 2: Server generates TWO tokens
+
+Access Token
+
+Short life (10–15 minutes)
+
+Used to access APIs
+
+Refresh Token
+
+Long life (7–30 days)
+
+Used only to get new access tokens
+
+Step 3: Store tokens securely
+
+Access Token → HttpOnly cookie
+
+Refresh Token → HttpOnly cookie (more restricted)
+
+👉 JavaScript cannot access either token
+
+Step 4: Client calls protected API
+
+Browser automatically sends cookies
+
+Server verifies access token
+
+If valid → request succeeds
+
+Step 5: Access token expires
+
+Server returns 401 Unauthorized
+
+Step 6: Client calls refresh endpoint
+
+Browser sends refresh token
+
+Server verifies refresh token
+
+Server issues new access token
+
+Access continues without re-login
+
+Step 7: Logout
+
+Server clears both cookies
+
+
+91ac6e6245284704d0b3d5bab5f4819c

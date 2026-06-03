@@ -1,0 +1,27 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <div>
+    <label for="fieldType">Select field type</label>
+    <select id="fieldType" [value]="selectedFieldType()" (change)="onFieldTypeChange($event)">
+      <option *ngFor="let option of fieldTypeOptions; trackBy: trackByType" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+
+  <label>
+    <input type="checkbox" [checked]="isRequired()" (change)="onRequiredChange($event)" />
+    Required
+  </label>
+
+  <app-dynamic-field [form]="form" [config]="fieldConfig()"></app-dynamic-field>
+
+  <p *ngIf="dynamicFieldControl.hasError('required') && (dynamicFieldControl.touched || submitted())">
+    {{ fieldConfig().label }} is required.
+  </p>
+
+  <p *ngIf="dynamicFieldControl.hasError('requiredTrue') && (dynamicFieldControl.touched || submitted())">
+    {{ fieldConfig().label }} must be checked.
+  </p>
+
+  <button type="submit">Submit</button>
+</form>

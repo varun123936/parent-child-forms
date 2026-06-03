@@ -1,0 +1,1049 @@
+Explain Angular architecture?
+A) Angular follows a component-based architecture where the UI is built using reusable components. Business logic and API interactions are handled in services, which are injected using Angular’s dependency injection system. Modules group related features, and routing manages navigation. RxJS manages asynchronous data. Signals mnages UI state.
+
+Angular folder structure(main.ts,angular.json,index.html etc)
+Singleton service
+AOT vs JIT
+Start stop reset counter using Rxjs
+
+ RxJS in Angular — Explained in Simple Words (Interview Ready)
+
+RxJS is one of those topics in Angular that feels confusing at first, but once the concepts click — everything starts making sense.
+
+Here’s how I understand RxJS 👇
+
+🔹 RxJS is a library used in Angular to handle asynchronous operations like HTTP calls, user events, and real-time data.
+
+🔹 Observable is a data stream that can emit multiple values over time.
+It is lazy by nature, meaning it won’t execute until we subscribe to it.
+
+🔹 HttpClient returns a cold observable.
+Every subscription creates a new API call.
+
+🔹 To share data across components, we use Subjects (Hot Observables).
+
+Cold Observable starts producing data only when someone subscribes. Each subscriber gets its own separate data.
+Hot Observable produces data whether you subscribe or not. All subscribers share the same data.
+
+A Subscription represents an active connection to an Observable.
+
+private destroy$ = new Subject<void>();
+Creates a Subject (special kind of Observable that you can manually trigger).
+Here it’s used as a signal to tell other Observables when to stop.
+void means it doesn’t carry any data, just a “stop” notification.
+
+takeUntil(destroy$) → auto‑unsubscribe when component is destroyed.
+
+🔹 Operators help us transform, filter, and control data:
+map → transform data
+tap → debugging / side effects
+filter → remove unwanted data
+debounceTime → wait until user stops typing
+switchMap → cancel previous API call, keep latest
+mergeMap → run calls in parallel
+concatMap → run calls one by one
+
+switchMap is an RxJS operator that switches to a new Observable whenever the source emits a value, and automatically cancels (unsubscribes from) the previous Observable.
+
+🔹 forkJoin / combineLatest / zip
+forkJoin → wait for all APIs to complete
+combineLatest → react to latest values
+zip → pair values in order
+
+🔹 Memory Leak happens when we don’t unsubscribe from long-living observables.
+Best solutions:
+✔️ Async Pipe
+✔️ takeUntil
+
+🔹 Subjects
+Subject → no previous value
+BehaviorSubject → holds current value
+ReplaySubject → replays old values
+AsyncSubject → emits last value on completion
+
+✨ Key takeaway:
+
+Cold observables create data per subscription, while hot observables share the same data source.
+
+🔸 canActivate
+Checks whether a user is allowed to open a route.
+Returns true → page opens ✅
+Returns false → navigation is blocked ❌
+Used for login, role-based access, authentication, etc.
+
+🔸 canActivateChild
+Same as canActivate, but applies to all child routes at once.
+
+🔸 canDeactivate
+Checks before leaving a page.
+Example:“You have unsaved changes. Are you sure you want to leave?”
+
+🔸 Resolve
+Loads required data before the component is created.
+Helps avoid empty screens and loaders inside components.
+
+🔹 Modern Guard (Important)
+
+✨ canMatch
+Decides whether a route should match at all.
+If false → route is never matched
+Component is never loaded
+Better than canLoad in modern Angular apps, especially with standalone components.
+
+🧠 Simple Understanding
+canMatch → “Should this route exist for the user?”
+canActivate → “User exists here, but can they enter?”
+
+
+How will you optimize the performance?
+1. shareReplay(): to convert cold HTTP observables to hot ones for better performance.
+                  to cache and share results.
+
+
+Note:- 1) Angular pipes are pure functions used for presentation only. They do not mutate the original data.
+
+tap, of, from, fromEvent, take, takeUntil, finalize
+
+Loader Using Interceptor
+
+Question:
+Show loader during HTTP calls.
+intercept(req, next) {
+  this.loader.show();
+  return next.handle(req).pipe(
+    finalize(() => this.loader.hide())
+  );
+}
+✔ Checks: Interceptors, finalize
+
+-> where a user types a color name (like "red", "blue", "#00ff00", etc.) into an input box and a large box changes its background color accordingly
+-> There are list of users. So need to apply back-groundcolor for one of the user by default and when we click on any user background color should
+   apply on that user.
+-> How to pass parameters from one route comp to another route comp.
+-> user is in the middle of filling a form and he bimistake clicks back navigation in browser and he lost data he filled in form. I need to show a popup to prevent this. How to implement in angular
+-> I have an angular app that has so many components, now performance issues occurring. So how to check which component has which issue.
+-> there is a component which has large size and at end ngmodule size is very big, so need to decrease the size of bundle files.
+-> There are 4Api's which will get data from different domains. Now need to combine all these and you need to subscribe to get data. How to achieve it.
+   Ans:- To combine data from 4 different APIs and subscribe to the result in Angular, you can use RxJS operators like forkJoin, combineLatest, or mergeMap depending on your use case.
+-> Add retry logic for failed APIs.
+-> There is list of products which are filtered and you refreshed the page and you can see all projects. So how to restore filter products. From example user1 filter some products and given link to user2 to check filtered products so how to achieve.
+->we have left panel and right panel. Left panel is static and right panel view will be changed based on left panel. How to implement.
+->we need to change Background theme for all components in one click. Background theme will have different types of color.
+->Using pipe you have transformed all letters to uppercase, so when you console it will it be in uppercase or not.
+->Wht are standalone components
+->Suppose a child component is receiving 3 input parameters via @Input(). Later, another developer adds a 4th required @Input() in that child component.
+How will the parent component (or other developers) know that this new input is now required and needs to be passed?
+->How do you breakdown your application(Ex: Ecommerce)
+->Where you struck in the project mainly
+->Why standalone components are mainly introduced
+->there is a dropdown and you selct one of the oprion based on that you need to disable input fields.
+->How to dynamically add and remove form fields.
+
+controlValueAccessor
+How to Prevent Router from Reloading on Same Route?
+API response is large. UI freezes. How will you optimize?
+Web worker in angular?
+what are the features enabled in Angular 16?
+Have you heard about memory leaks. How to check the memory leaks.
+Diff b/w subject and behaviour subject. Which one is preferred?
+Difference b/w event.preventDefault() and event.stopPropagation()?
+What are semantics in html?
+What is box-modal in css?
+How can you implement validations?
+Why we have to make api call in ngOnInit instead constructor?
+Angular app flow?
+What is standalone components?
+Why we use canActivate?
+We can develop interactive web page using javascript then why we need angular?
+Have you upgraded any angular version if so how you did?
+Folder is created with ng build. Now how to change folder name and path?
+Suppose I want to generate angular build for different environments, so how can I do this?
+Difference b/w *ngFor and @for?
+How would you preload certain modules for performance?
+
+1)updatevalueandvalidity in angular?
+A)recalculates the value and validation status of a form control.
+
+1)What is defer in Angular Routing?
+A)defer is a function that allows you to delay the loading of a lazy-loaded module or component until after the initial navigation is complete.
+
+Why is this useful?
+Improves initial load performance by prioritizing the app's first render.
+Lazy-loaded chunks are fetched after the main app has stabilized, reducing the blocking impact on the first screen.
+
+1)what is forkJoin?
+A)forkJoin is an RxJS operator used to combine multiple observables and wait for all of them to complete before emitting a single value.
+
+1)what is select in ng-content. What is the purpose?
+A)In Angular, <ng-content> is used for content projection, allowing you to insert dynamic content into a component. This is useful for creating reusable components that can accept and display content provided by their parent components.
+
+The select attribute lets you choose which content goes into which placeholder.
+
+1)ng serve vs ng build?
+A)ng serve
+
+Purpose: Starts a development server and serves your app locally.
+Usage: ng serve
+Behavior:
+
+Compiles the app in memory.
+Watches for file changes and auto-reloads the browser.
+Does not generate output files in the dist/ folder.
+
+Ideal for: Development and testing.
+
+This command will compile the app and open it in your default browser.
+
+ng build
+
+Purpose: Compiles the app and generates static files for deployment.
+Usage: ng build
+Behavior:
+
+Produces output in the dist/ folder.
+Optimizes code (especially in production mode).
+Does not start a server or auto-reload.
+
+Ideal for: Preparing the app for deployment to a server.
+This builds the app with optimizations like minification and tree-shaking.
+
+1) What is Angular?
+A) Angular is a binding framework which binds both model and view.
+
+2) Why angular?
+A) 1. Angular helps us to build single page applications by using the concept of routing.
+   2. Angular is component based architecture.
+   3. Dependency injection: Easy to manage dependencies.loose coupling, reusability, easier testing.
+   4. Two way data binding: It helps us to establish automatic synchronisation b/w both model and view.
+   5. Typescript language is used. It is strongly typed language. It improves code quality. It also helps developers catch errors during development rather than at runtime.
+
+3)Dependency injection?
+A)It is an application design pattern where rather than creating object within the component,angular injects it via constructor.
+
+4) What is Routing in Angular?
+A) Routing means navigating between different views in SPA without reloading the browser.
+
+5)Diff b/w href and routerLink?
+A) routerLink: navigates without reloading page
+   href: navigates with reloading page
+
+6) what is router-outlet?
+A) The router-outlet acts as a placeholder for rendering the current view.
+                          OR
+   placeholder where Angular will load the component based on route.
+
+6)What is module in angular?
+A)A module is a logical grouping of components,directives,services and other related code.
+To define module in angular, you use @NgModule directive. This decorater provides metadata about the module, such as the components,services and directives it contains.
+
+7)what is component?
+A)Component is a central point which binds binds view and model.
+  Component is a place where you write your binding code.
+
+8)What is service?
+A)It shares common logic between different components. @Injectable decorater is used to define service.
+
+9)What is directive?
+A)Directives change the behaviuor of html dom.
+
+10)Types of directives?
+A)1)Component directive 2)Attribute directive 3)Structural directive
+
+Actually, every component is a directive with a template attached.
+
+Angular treats @Component as a directive with a view.
+
+11)What is structural directive?
+A)Change the DOM layout by adding or removing DOM elements.
+  Ex: *ngIf, *ngFor and *ngSwitch.
+
+12)What is attribute directive?
+A)Change the appearance or behaviour of an element.
+✅ Built-in examples:
+
+ngClass → adds/removes CSS classes
+
+<p \\\[ngClass]="{ 'highlight': isActive }">Hello</p>
+
+
+ngStyle → applies inline styles dynamically
+
+<p \\\[ngStyle]="{ 'color': isActive ? 'red' : 'blue' }">Dynamic Style</p>
+
+
+13)What is data binding?
+A)It defines how view and component communicate with each other.
+In simple terms: It allows communication between TypeScript (component class) and HTML (template).
+There are 4 types of bindings in angular:
+1.interpolation 2.Property binding 3.Event binding 4.Two-way binding
+
+14)Interpolation?
+A)It is a one way binding technique that is used to transfer data from component to the view.
+Syntax: {{ expression }}
+
+15)Property binding?
+A)It helps you to set values for properties of HTML elements.
+Syntax: [property]="expression"
+        <img [src]="imgUrl">
+
+
+16)Event binding?
+A)It helps you to send event from view to the component.
+  Syntax: (event)="expression"
+
+17)Difference between interpolation and property binding?
+A)->Interpolation converts the expression results to strings.
+  ->Property binding does not convert the expression results to strings.
+If you want to set an element property to non string data value, property binding is used.
+
+18)Difference between attribute and property?
+A)Attribute values are once declare,that's final. But in case of properties,we can change DOM values at runtime.
+  Attribute is Defined in HTML markup. Ex: <input value="Varun">
+  Property is Defined in DOM (JS object). Ex: input.value = 'Teja'
+
+Component Communication = how data flows between components.
+
+@Input() = Parent to Child
+
+@Output() + EventEmitter = Child to Parent
+
+Shared Service with RxJS = Sibling communication
+
+@ViewChild() = Access child methods/properties
+
+
+
+Observable vs Promise in Angular
+Feature	                     Promise	                                     Observable
+Definition	Handles one asynchronous event at a time	    Handles multiple asynchronous events (streams)
+Emit values	Emits single value (resolved or rejected)	    Can emit multiple values over time
+Lazy / Eager	Eager → executes immediately when created	    Lazy → executes only when subscribed
+Cancelation	Cannot be canceled once started	                    Can be canceled by unsubscribing
+Operators	No operators (only .then(), .catch(), .finally())   Rich set of RxJS operators (map, filter, debounceTime, etc.)
+Use cases	One-time async tasks (e.g., HTTP request once)	    Streams, events, real-time data (e.g., user input, WebSocket, polling)
+Example Syntax	promise.then()	                                    observable.subscribe()
+
+
+19)What is a Pipe in Angular?
+A) A pipe in Angular is used to transform data before displaying it in the template
+
+Pure and Impure Pipes
+
+Pure Pipe (default) → executes only when input value changes. (Fast and efficient)
+
+Impure Pipe → executes on every change detection cycle (even if value doesn’t change). Use with caution.
+
+| Pipe Type | When to Use                                                |
+| --------- | ---------------------------------------------------------- |
+| Pure      | Static data or primitive values (string, number, boolean)  |
+| Impure    | Mutable data (arrays, objects) or frequently changing data |
+
+
+| Feature            | **Observable**                                                   | **Subject**                                                      |
+| ------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Definition         | Producer of data stream                                          | Both **producer + consumer** (can emit and listen)               |
+| Type               | Cold (each subscriber gets its own data)                         | Hot (all subscribers share same data)                            |
+| Data Emission      | Starts emitting when a subscriber subscribes                     | Can emit data manually using `.next()`                           |
+| Execution          | Independent for each subscriber                                  | Shared among all subscribers                                     |
+| Use Case           | API calls (each call gives fresh data), one-to-one communication | Sharing data/events between components, broadcasting one-to-many |
+| Example Analogy    | **YouTube recorded video** → each person starts from beginning   | **YouTube Live stream** → all watch same ongoing content         |
+| Example in Angular | `this.http.get('/api/users')`                                    | `new Subject()` used in a service to broadcast login/logout      |
+
+A simple Subject that can multicast values to multiple subscribers.
+BehaviorSubject: A Subject that stores the last emitted value and sends it to new subscribers as soon as they subscribe.
+ReplaySubject: A Subject that can store multiple previous values and replay them to new subscribers.
+
+20) what is shareReplay?
+A) shareReplay is an operator from RxJS (Reactive Extensions for JavaScript), which Angular uses for handling streams of data (called Observables).
+   It helps share the latest value from a data stream with multiple subscribers, so the data is fetched/calculated only once and reused.
+
+Why is it useful?
+Imagine you have a service that fetches products from a server:
+
+Without shareReplay:
+Every time a component subscribes, a new HTTP request is made. This is wasteful and slow.
+
+With shareReplay:
+The HTTP request is made once, and all subscribers get the same result instantly, even if they subscribe later.
+
+21)What is async pipe?
+A)async is a pipe used in templates to automatically subscribe to an Observable or Promise and get its latest value.
+Purpose of async
+To simplify working with asynchronous data (like API responses).
+To automatically manage subscriptions — no need to manually subscribe or unsubscribe.
+To update the UI when new data arrives.
+
+22)What is ng-template,ng-container,ng-content?
+1. ng-template
+
+What it does:
+
+ng-template is a directive that defines a template that will not be rendered immediately but can be rendered later based on some condition.
+
+It helps you store a block of HTML to be displayed only when needed (e.g., conditionally or lazily).
+
+Use case: You can use ng-template when you want to defer rendering content or use templates dynamically.
+
+2. ng-container
+
+What it does:
+
+ng-container is a structural directive that is used to group elements together without introducing an extra DOM element. It’s a non-rendering container.
+
+It’s useful for applying structural directives like *ngIf, *ngFor, or *ngSwitch without affecting the DOM structure.
+
+Use case: Use ng-container when you want to apply a structural directive to a group of elements but don’t want to add extra DOM nodes.
+
+
+ng-template: A hidden block of HTML that you can show later when needed.
+
+ng-container: A wrapper used to apply conditions or loops without adding extra HTML tags.
+
+ng-content: A placeholder in a component where content from the parent will be inserted.
+
+23)what is change detection and role in performance optimization?
+A)Change Detection is the mechanism Angular uses to track changes in application state and update the DOM accordingly.
+
+Whenever:
+
+A user interacts (clicks, types),
+An async event occurs (HTTP response, timer),
+Or a component input changes,
+Angular runs Change Detection to check if the view needs to be updated.
+
+
+How can you disable change detection?
+A)In component decorator make changeDetection:changeDetectionStrategy.onPush.
+
+OnPush Change Detection
+When you use ChangeDetectionStrategy.OnPush, Angular runs change detection for a component only when:
+
+The component's @Input() reference changes (a new object/primitive is passed),
+An event originated from the component or one of its children (like a button click),
+Async Pipe triggers
+Or manually triggered change detection (e.g., calling markForCheck()).
+
+Ususally change detection is disabled for reusable components. Even though parent component property changes, Change detection will re-render child comp(res
+usable) which is not required
+
+scenario: changedetection.onPush is applied. in ngonit we doing api call to get 10 records of data. And in ui displaying length of records. Since we onPush, length will 0 in UI. Now we included one button with click event and a function which is empty. now when we click on that button length is chnaged to 10. How is it possible even it is onPush and we didn't manually triggred
+
+23)what is ChangeDetectorRef?
+A)To manually trigger change detection in Angular (especially when using ChangeDetectionStrategy.OnPush), you can use the ChangeDetectorRef service.
+  Ex: this.chgDtector.detectChanges()
+
+24)When to ngOnInit and constructor?
+A)ngOnInit is called when component is initialized and after constructor.
+  ngOnInit is used to trigger API call and any subscription.
+
+25)what is @ContentChild?
+A)@ContentChild gives you direct access to that projected content.
+
+26)@For and *ngFor?
+A)
+
+27)What is Interceptors?
+A) Interceptors are part of Angular’s HTTPClient module that allow you to intercept and modify HTTP requests and responses globally before they reach the server or the application.
+
+Use Cases:	Add auth tokens, log requests, handle errors, modify headers
+
+28)there are two ways to get parametrs from url explain them and it's use case?
+A)1. Using ActivatedRoute with snapshot
+🔧 Use Case:
+When you need the parameter once and it won’t change during the component’s lifecycle.
+Best for simple, non-dynamic routes.
+
+import { ActivatedRoute } from '@angular/router';
+
+constructor(private route: ActivatedRoute) {}
+
+ngOnInit() {
+  const id = this.route.snapshot.paramMap.get('id');
+  console.log('ID from URL:', id);
+}
+
+2. Using ActivatedRoute with paramMap Observable
+🔧 Use Case:
+When the parameter can change while the component is active (e.g., navigating to the same component with a different ID).
+paramMap is an observable that emits new values when the route changes.
+Ideal for dynamic routing scenarios.
+
+import { ActivatedRoute } from '@angular/router';
+
+constructor(private route: ActivatedRoute) {}
+
+ngOnInit() {
+  this.route.paramMap.subscribe(params => {
+    const id = params.get('id');
+    console.log('Dynamic ID:', id);
+  });
+}
+
+
+29)Explain queryParams vs paramMap?
+A). paramMap (Route Parameters)
+✅ What It Is:
+Used to get dynamic parameters from the route path.
+Used for navigating to specific resources.
+
+2. queryParams (Query Parameters)
+✅ What It Is:
+Used to pass optional parameters in the URL after a ?.
+Not part of the route path.
+
+this.route.queryParams.subscribe(params => {
+  const page = params['page'];
+  const sort = params['sort'];
+  console.log('Page:', page, 'Sort:', sort);
+});
+
+
+30)
+FormControl: Tracks the value of the input field.
+valueChanges: Emits every time the input value changes.
+debounceTime(300): debounceTime is an RxJS operator used in Angular to delay the execution of a function until the user stops typing or interacting for a certain amount of time.
+distinctUntilChanged(): Prevents duplicate consecutive values from triggering a search.
+switchMap(): Cancels the previous HTTP request if a new value comes in quickly.
+Use concatMap when you need to process observables one after the other to maintain a specific sequence, like in a chain of dependent operations. 
+Use mergeMap when you want to perform multiple operations at the same time for better performance, and the order of completion is not a concern. 
+
+concatMap processes requests one by one, waiting for each to complete before starting the next.
+Usecase: Useful when order matters or when you don’t want to overload the server with parallel requests.
+Ex:of('start').pipe(
+    // Step 1: Validate cart
+    concatMap(() => this.http.post('/api/validate-cart', {})),
+    // Step 2: Process payment
+    concatMap(() => this.http.post('/api/process-payment', { amount: 1000 })),
+    // Step 3: Send confirmation email
+    concatMap(() => this.http.post('/api/send-email', { orderId: 123 }))
+  )
+  .subscribe(result => {
+    console.log('Step completed:', result);
+  });
+of: It creates an observable that emits the values you pass to it, then completes.
+
+mergeMap processes requests at the same time, returning responses as they arrive. Processes multiple requests paraelly as they arrive.
+Usecase: Suppose you want to fetch a list of users, and for each user, fetch their details.
+Ex: // Step 1: Get list of order IDs
+    this.http.get<number[]>('/api/orders').pipe(
+      // Step 2: For each order ID, fetch product details in parallel
+      mergeMap(orderIds => from(orderIds)),
+      mergeMap(orderId => this.http.get(`/api/products/${orderId}`))
+    )
+    .subscribe(product => {
+      this.products.push(product);
+    });
+from: converts plain array to observable that emit values one by one.
+
+exhaustMap: processes the first request and ignores all other requests until the first one is done.
+            Ignores new requests until current completes
+Usecase: Prevent multiple login clicks.
+         Perfect for preventing duplicate requests when users click a button multiple times.
+Ex: const loginButton = document.getElementById('login-btn');
+
+  fromEvent(loginButton!, 'click').pipe(
+    exhaustMap(() => this.http.post('/api/login', { user: 'varun', pass: '1234' }))
+  )
+  .subscribe(response => {
+    console.log('Login successful:', response);
+  });
+
+ForkJoin: Run multiple observables in parallel but wait until all complete, then emit a single combined result.
+Ex: forkJoin({
+  user: this.http.get('/api/user/123'),
+  orders: this.http.get('/api/orders/123'),
+  settings: this.http.get('/api/settings/123')
+})
+.subscribe(result => {
+  console.log('Dashboard ready:', result.user, result.orders, result.settings);
+});
+
+combineLatest = “Always give me the latest values from multiple observables together whenever any one changes.”
+                 Whenever any observable changes, give me the latest values from all observables together.
+Usecase: Filters in dashboards: Combine selected category, date range, and search text streams to update results whenever any filter changes.
+Ex: combineLatest([
+  this.searchService.query$,
+  this.filterService.category$,
+  this.filterService.dateRange$
+]).subscribe(([query, category, dateRange]) => {
+  this.api.getResults(query, category, dateRange).subscribe(results => {
+    this.results = results;
+  });
+});
+
+  
+this.searchControl.valueChanges.pipe(
+      debounceTime(300), // Wait 300ms after typing stops
+      distinctUntilChanged(), // Ignore if next value is same as previous
+      filter(query => query && query.length >= 3), // Only proceed if input is 3+ characters
+      switchMap(query => this.userService.searchUsers(query)) // Cancel previous request if new one comes
+    ).subscribe(data => {
+      this. Results = data;
+    });
+
+
+31)Route guards in Angular?
+A)In Angular, route guards are used to control access to routes and ensure that certain conditions are met before a route is activated, deactivated, or resolved. They allow you to manage security, permissions, and navigation flows in a web application.
+CanActivate: Checks if a route can be activated
+               Used to allow or block navigation to a route.
+CanDeactivate: Checks if you can leave a route/component
+               Used to prevent navigation away from a component (e.g., unsaved form).
+CanActivateChild: Checks if child routes can be activated
+                  Used to protect child routes of a parent route.
+Resolve: Pre-fetches data before route activation
+         Used to fetch data before route activation.
+CanLoad: Prevents lazy-loaded modules from loading
+         Used to prevent lazy-loaded modules from loading if the user is not authorized.
+
+32)what is APP_INITIALIZER in angular app?
+A)In Angular, the APP_INITIALIZER is a special provider used to perform tasks before the application is fully initialized.
+                                                OR
+APP_INITIALIZER is a special Angular injection token that allows you to run code BEFORE the application bootstraps.
+
+Common Use Cases of APP_INITIALIZER:
+Loading Configuration Data
+User Authentication / Authorization Check
+Preloading Data or Features
+
+Syntax:
+@NgModule({
+  declarations: [],
+  imports: [BrowserModule],
+  providers: [
+    {
+      provide: APP_INITIALIZER,
+      useFactory: loadConfig,
+      deps: [HttpClient],
+      multi: true,
+    }
+  ],
+  bootstrap: []
+})
+export class AppModule {}
+
+APP_INITIALIZER: A special provider that defines a function to be run before the app is initialized.
+useFactory: Defines a function that should be executed. This is where you can load configurations or perform other asynchronous tasks.
+multi: true: Indicates that this provider is a multi-provider, meaning that multiple functions can be executed in parallel or sequentially.
+
+
+Steps to Implement Role-Based Access Control (RBAC) in Angular
+
+Set Up the Authentication System (Login/Token Handling):
+You first need a mechanism to authenticate users and assign roles to them. Typically, this involves a login process where the server sends back a JWT (JSON Web Token) containing the user’s roles and other information.
+
+Store User Roles in Local Storage / Session Storage:
+After logging in, you store the token (which includes roles) in the browser’s storage (like localStorage or sessionStorage).
+
+Create Role Guard:
+Implement route guards to restrict access based on user roles.
+
+Create an Auth Service:
+Create a service that handles user login, token storage, and role management.
+
+Apply Role-based Authorization:
+Restrict access to components based on user roles using structural directives or route guards.
+
+
+
+35)How do you breakdown your application(Ex: Ecommerce)
+src/
+│
+├── app/
+│   ├── core/                      # Global services, guards, interceptors
+│   │   ├── services/
+│   │   │   ├── auth.service.ts
+│   │   │   ├── http.service.ts
+│   │   ├── interceptors/
+│   │   │   ├── auth.interceptor.ts
+│   │   ├── guards/
+│   │   │   ├── auth.guard.ts
+│   │   └── core.module.ts
+│   │
+│   ├── shared/                    # Reusable components, pipes, directives
+│   │   ├── components/
+│   │   │   ├── product-card/
+│   │   │   ├── rating-stars/
+│   │   ├── pipes/
+│   │   │   ├── currency.pipe.ts
+│   │   ├── directives/
+│   │   │   ├── autofocus.directive.ts
+│   │   └── shared.module.ts
+│   │
+│   ├── layout/                    # Static layout components
+│   │   ├── header/
+│   │   ├── footer/
+│   │   ├── sidebar/
+│   │   └── layout.module.ts
+│   │
+│   ├── features/                  # Feature modules
+│   │   ├── home/
+│   │   │   ├── components/
+│   │   │   ├── pages/
+│   │   │   └── home.module.ts
+│   │   ├── products/
+│   │   │   ├── components/
+│   │   │   ├── pages/
+│   │   │   ├── services/
+│   │   │   ├── models/
+│   │   │   └── products.module.ts
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── user/
+│   │   ├── orders/
+│   │   └── wishlist/
+│   │
+│   ├── theme/                     # Theme switching logic
+│   │   ├── services/
+│   │   ├── styles/
+│   │   └── theme.module.ts
+│   │
+│   ├── app-routing.module.ts      # Central routing
+│   └── app.module.ts              # Root module
+│
+├── assets/                        # Static assets (images, icons, etc.)
+│   ├── images/
+│   ├── icons/
+│   └── mock-data/
+│
+├── environments/                  # Environment configs
+│   ├── environment.ts
+│   └── environment.prod.ts
+│
+├── styles/                        # Global styles
+│   ├── _variables.scss
+│   ├── _mixins.scss
+│   └── styles.scss
+│
+└── index.html
+
+35)What is View Encapsulation?
+A)View Encapsulation controls how CSS from a component affects the DOM.
+It tells Angular:
+“Should this component’s CSS stay isolated or be applied globally?”
+
+36)How to upgrade Angular version?
+A)You have to upgrade version step by step. Not directly from 16 to 19.
+  First you need to upgrade to 17 -> 18 -> 19.
+  
+  ng update @angular/core@17 @angular/cli@17
+
+
+37)How to upgrade applcation to standalone application?
+
+38)Angular 16 features?
+A)1) Signals - Reactive State management
+     -> Signals track and react to changes automatically(no RXJS needed)
+     -> Signals improve reactivity and performance.
+Before Angular 16, component reactivity was based on:
+
+Zone.js (for change detection),
+RxJS observables / Subjects, and
+The AsyncPipe in templates.
+
+How it works
+
+BehaviorSubject holds the counter value.
+AsyncPipe subscribes to it and updates the DOM.
+Zone.js triggers change detection across the entire component tree after each async event (like button click), to detect changes and re-render relevant parts.
+
+With signals Angular automatically tracks dependencies.
+
+What is a Computed?
+A)A computed signal is a value that depends on other signals.
+It automatically recalculates whenever the dependent signals change.
+     
+what is effect?
+A)Runs side effects automatically when signals change.
+
+Why effect is placed inside Constructor?
+A)We place effect inside the constructor because it needs to be created when the component instance is created. This ensures it starts tracking signal changes immediately, even before lifecycle hooks like ngOnInit. 
+It fits naturally into component initialization and does not depend on the template.
+
+Use effect in the constructor when the effect needs to start immediately and does not depend on @Input or the DOM.
+Use effect in ngOnInit when the effect depends on lifecycle initialization, @Input values, or view-related logic.
+
+ 2)Required Inputs & improved @Input decorator
+   You can now mark inputs as required.
+   If you forgot to bind input property to parant selector, angular throws an error.
+
+ 3)destroyRef is included
+
+ 4)Standalone Components: build apps without NgModules
+
+ 5)effect: Whenever these reactive values change, do something. React to signal changes
+
+
+
+39)New features from Angular 17, 18 and 19?
+A)Varsion 17:
+  
+1)Built-in Control Flow (new template syntax)
+ 
+
+2)Deferable Views: It will delay rendering/loading of certain parts of a template until needed.
+  We can achieve Template level lazy loading.
+
+for example:
+After some time delay
+When a trigger event happens
+When the element enters the viewport (visible on screen)
+Or after idle time
+
+39)What is Zone.js?
+A)It detects async operations and notifies Angular, and then Angular runs change detection to update the UI.
+
+40)What is NgZone?
+A)NgZone is Angular’s wrapper around Zone.js, a library that tracks asynchronous operations (like setTimeout, promises, HTTP calls, event listeners, etc.).
+
+Basically, Angular uses NgZone to know when an async task starts and finishes,
+so it can automatically trigger change detection.
+run():- Runs code inside Angular’s zone, triggering change detection after completion.
+runOutsideAngular():- Runs code outside Angular’s zone, meaning Angular will not trigger change detection when it completes.
+
+Why Use runOutsideAngular()?
+
+You use it when you have a long-running or high-frequency task that:
+
+Does not affect the UI directly, and
+
+You don’t want Angular to run change detection repeatedly (which can be expensive).
+
+Examples include:
+
+Scrolling events
+
+Mouse move listeners
+
+Animations
+
+Game loops
+
+Third-party libraries firing many async events
+
+💡 Example 1 — Without runOutsideAngular()
+@Component({
+  selector: 'app-progress',
+  template: `
+    <p>Progress: {{ progress }}%</p>
+  `
+})
+export class ProgressComponent {
+  progress = 0;
+
+  constructor(private ngZone: NgZone) {}
+
+  start() {
+    this.doWork(); // runs inside Angular zone
+  }
+
+  doWork() {
+    this.progress = 0;
+    const interval = setInterval(() => {
+      this.progress += 1;
+      if (this.progress >= 100) {
+        clearInterval(interval);
+        console.log('Done!');
+      }
+    }, 10);
+  }
+}
+
+
+✅ UI updates as progress increases.
+❌ But Angular runs change detection 100 times (every 10ms tick).
+
+This can cause performance issues in large apps.
+
+💡 Example 2 — Using runOutsideAngular()
+start() {
+  this.ngZone.runOutsideAngular(() => {
+    this.doWork();
+  });
+}
+
+doWork() {
+  this.progress = 0;
+  const interval = setInterval(() => {
+    this.progress += 1;
+    if (this.progress >= 100) {
+      clearInterval(interval);
+      // Now re-enter Angular zone to update UI once
+      this.ngZone.run(() => {
+        console.log('Done!');
+      });
+    }
+  }, 10);
+}
+
+
+✅ Now:
+
+The loop runs outside Angular → no repeated change detection.
+
+When finished, we call ngZone.run() once to re-enter Angular’s zone and trigger one final UI update.
+
+Result:
+
+🔥 Huge performance gain — Angular only updates once when needed.
+
+
+44)Template driven forms:
+Form logic is written mostly in HTML
+
+<input type="text" [(ngModel)]="username" required />
+Two‑way data binding: The input field is directly bound to the username property in your component.
+
+<input type="text" name="name" ngModel required />
+Form control registration: The name attribute is required for Angular to register this input as part of the NgForm.
+ngModel here creates a form control that Angular tracks (validity, touched, dirty states).
+
+When to use?
+
+Small forms
+Simple validation
+Less business logic
+
+Reactive Forms (Preferred in Real Projects)
+Form logic written in TypeScript
+HTML is clean
+More control and scalable
+
+| Concept       | Meaning                       |
+| ------------- | ----------------------------- |
+| `FormControl` | One input field               |
+| `FormGroup`   | Group of controls             |
+| `FormBuilder` | Helper to create forms easily |
+
+RXJS
+
+map, tap
+switchMap, mergeMap, concatMap, exhaustMap
+debounceTime, distinctUntilChanged
+take, takeUntil
+forkJoin, combineLatest
+catchError, finalize
+shareReplay
+
+| Operator       | Purpose              | Real-time Example    |
+| -------------- | -------------------- | -------------------- |
+| `map()`        | Transform data       | API response mapping |
+| `tap()`        | Side effects         | Logging, debugging   |
+| `switchMap()`  | Cancel previous      | Search autocomplete  |
+| `mergeMap()`   | Parallel calls       | Multiple APIs        |
+| `concatMap()`  | Sequential calls     | Save → upload        |
+| `exhaustMap()` | Ignore while running | Login button         |
+
+
+| Scenario               | Operator     |
+| ---------------------- | ------------ |
+| Cancel old request     | `switchMap`  |
+| Run all in parallel    | `mergeMap`   |
+| Run one after another  | `concatMap`  |
+| Ignore repeated clicks | `exhaustMap` |
+
+
+| Operator                 | Use Case              |
+| ------------------------ | --------------------- |
+| `filter()`               | Filter values         |
+| `debounceTime()`         | Search input          |
+| `distinctUntilChanged()` | Prevent duplicates    |
+| `take()`                 | Limit emissions       |
+| `takeUntil()`            | Auto unsubscribe      |
+| `takeWhile()`            | Conditional listening |
+| `skip()`                 | Ignore initial values |
+
+
+| Operator       | Purpose              |
+| -------------- | -------------------- |
+| `catchError()` | Handle API errors    |
+| `retry()`      | Retry failed API     |
+| `retryWhen()`  | Custom retry         |
+| `throwError()` | Manually throw error |
+| `finalize()`   | Cleanup logic        |
+
+Subject — Use for EVENTS
+✔ No state
+✔ No initial value
+✔ Fire-and-forget events
+
+BehaviorSubject — Use for STATE
+What it is:
+Always has a current value
+New subscribers get the latest value immediately
+
+Rule in production:
+Signals → UI state
+Subjects → async events / streams
+
+A Signal is a reactive variable that Angular automatically tracks and updates the UI when its value changes.
+Why this is better
+No subscription
+No async pipe
+Direct access
+Less code
+Faster change detection
+
+Purpose 2: Derived state (Computed Signals)
+You don’t manually sync values anymore.
+fullName = computed(() =>
+  this.firstName() + ' ' + this.lastName()
+);
+👉 fullName updates automatically when either changes.
+
+✅ Purpose 3: Side effects (Effects)
+Run logic when signal changes.
+effect(() => {
+  console.log('Count changed:', this.count());
+});
+Used for:
+logging
+API calls
+localStorage
+analytics
+
+Scenario: Show spinner during API call
+❌ Old way (RxJS)
+loading$ = new BehaviorSubject<boolean>(false);
+
+fetchData() {
+  this.loading$.next(true);
+  this.http.get(...).subscribe(() => {
+    this.loading$.next(false);
+  });
+}
+
+✅ Signal way
+loading = signal(false);
+
+fetchData() {
+  this.loading.set(true);
+
+  this.http.get(...).subscribe(() => {
+    this.loading.set(false);
+  });
+}
+Template:
+<div *ngIf="loading()">Loading...</div>
+
+
+Signals + RxJS Together (Real Pattern)
+users = signal<User[]>([]);
+ngOnInit() {
+  this.userService.getUsers().subscribe(data => {
+    this.users.set(data);
+  });
+}
+✔ RxJS handles async
+✔ Signals handle UI state
+This is recommended production architecture.
+
+Do not use signals for:
+
+HTTP streams
+debounce / throttle
+retries
+complex async workflows
+WebSockets
+Event streams
+Use RxJS there.
+

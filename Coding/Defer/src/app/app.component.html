@@ -1,0 +1,18 @@
+<app-comp1></app-comp1>
+<app-comp2 #two></app-comp2>
+<app-comp3></app-comp3>
+<app-comp4></app-comp4>
+<!-- @defer () { -->
+<!-- @defer (on timer(3000)) { -->
+<!-- @defer (on interaction(two)) { -->
+<!-- @defer (on hover) {  -->
+<!-- @defer (on immediate) {  -->
+<!-- @defer (on viewport) {  -->
+@defer (when isVisible) {
+<app-comp5></app-comp5>
+}
+@placeholder {
+<app-placeholder></app-placeholder>
+}
+
+<button (click)="show()">Show</button>

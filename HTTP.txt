@@ -1,0 +1,7 @@
+| Scenario              | Expected                  |
+| --------------------- | ------------------------- |
+| Invalid token         | 401 Unauthorized          |
+| Expired token         | 401 Unauthorized          |
+| Missing fields        | 400 Bad Request           |
+| Invalid appointmentId | 403 Unauthorized          |
+| DB down               | 500 Internal Server Error |

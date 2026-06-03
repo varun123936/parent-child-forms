@@ -1,0 +1,9 @@
+<div *ngIf="text.length<=wordLimit">
+    {{text}}
+</div>
+<div *ngIf="text.length>wordLimit && !showMore">
+    {{text.substring(0,wordLimit)}}... <span (click)="showMore=true" style="font-size: 1rem;cursor: pointer;">Show More</span>
+</div>
+<div *ngIf="text.length>wordLimit && showMore">
+    {{text}} <span (click)="showMore=false" style="font-size: 1rem;cursor: pointer;">Show Less</span>
+</div>

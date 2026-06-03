@@ -2,6 +2,20 @@ Smart Ui Builder Tool.
 Drag and Drop
 Dynamic Ad Banner(Dynamic component loader)
 
+Responsive Web Design(RWDs)
+/* Mobile */
+@media (min-width: 576px) {}
+
+/* Tablet */
+@media (min-width: 768px) {}
+
+/* Laptop */
+@media (min-width: 992px) {}
+
+/* Large screens */
+@media (min-width: 1200px) {}
+
+
 CSS units
 What is vh?
 
@@ -11,6 +25,14 @@ vw/vh(Related to screen size)
 rem(related to root element font)
 em(related to it's font size)
 
+MOST IMPORTANT TO MEMORIZE (INTERVIEW)
+
+✔ Box Model
+✔ Flexbox
+✔ Grid
+✔ Position
+✔ Specificity
+✔ Responsive design
 
 1)difference between getElementById and getElementsByClass?
 A)getElementById
@@ -172,3 +194,436 @@ A)
 
 
 4)Flex and Grid?
+
+
+1️⃣ What is semantic HTML? Why is it important?
+
+Expected answer:
+
+Semantic HTML uses meaningful tags like <header>, <nav>, <section>, <article>, which improve accessibility, SEO, and maintainability.
+
+2️⃣ Difference between <div> and <span>?
+<div>	<span>
+Block-level	Inline
+Layout container	Inline styling
+3️⃣ What is doctype and why is it required?
+
+Answer:
+
+It tells the browser to render the page in standards mode.
+
+4️⃣ Difference between id and class?
+
+Answer:
+
+id is unique; class can be reused.
+
+5️⃣ What are data attributes?
+<div data-user-id="101"></div>
+
+
+Used for passing metadata to JS.
+
+🟡 CSS INTERVIEW QUESTIONS (VERY COMMON)
+6️⃣ Box model explain?
+
+Answer:
+
+Content → Padding → Border → Margin
+
+7️⃣ Difference between display: none and visibility: hidden?
+display: none	visibility: hidden
+Removes element	Takes space
+8️⃣ Position types in CSS?
+Type	Use
+static	default
+relative	reference
+absolute	nearest positioned parent
+fixed	viewport
+sticky	scroll-based
+9️⃣ inline vs inline-block?
+
+Answer:
+
+inline-block allows width & height.
+
+🟠 FLEXBOX & GRID (VERY IMPORTANT)
+🔟 Flexbox vs Grid?
+Flexbox	Grid
+1D layout	2D layout
+Row or column	Rows + columns
+1️⃣1️⃣ Center a div horizontally and vertically?
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+1️⃣2️⃣ What is flex: 1?
+
+Answer:
+
+It means flex-grow: 1; flex-shrink: 1; flex-basis: 0.
+
+🟣 RESPONSIVE DESIGN QUESTIONS
+1️⃣3️⃣ What is responsive design?
+
+Answer:
+
+Designing layouts that adapt to different screen sizes using media queries, flexible units, and layouts.
+
+1️⃣4️⃣ px vs em vs rem?
+Unit	Relative to
+px	Fixed
+em	Parent
+rem	Root
+1️⃣5️⃣ Media query example?
+@media (max-width: 768px) {
+  .menu { display: none; }
+}
+
+🔵 HTML + CSS + ANGULAR (INTERVIEW FAVORITE)
+1️⃣6️⃣ Difference between display: none and *ngIf?
+
+Answer:
+
+*ngIf removes the element from DOM, while display: none only hides it.
+
+1️⃣7️⃣ hidden attribute vs CSS?
+
+Answer:
+
+hidden is semantic and accessibility-friendly.
+
+1️⃣8️⃣ What is View Encapsulation in Angular?
+
+Expected:
+
+It scopes CSS to components to avoid style leakage.
+
+1️⃣9️⃣ ::ng-deep use case?
+
+Expected:
+
+To override child component styles (deprecated).
+
+🟤 PERFORMANCE & BEST PRACTICES
+2️⃣0️⃣ How does CSS affect performance?
+
+Expected:
+
+Large CSS files and complex selectors slow rendering.
+
+2️⃣1️⃣ Why avoid inline styles?
+
+Expected:
+
+Poor reusability and maintainability.
+
+2️⃣2️⃣ How to optimize CSS in Angular?
+
+Expected:
+✔ Lazy loaded styles
+✔ Remove unused CSS
+✔ Use standalone components
+
+🔐 ACCESSIBILITY (INTERVIEWERS LOVE THIS)
+2️⃣3️⃣ What is accessibility?
+
+Expected:
+
+Making web apps usable for all users, including screen readers.
+
+2️⃣4️⃣ Role of aria-*?
+
+Expected:
+
+Helps assistive technologies understand UI behavior.
+
+2️⃣5️⃣ alt attribute importance?
+
+Expected:
+
+Screen readers and SEO.
+
+🧠 REAL-WORLD SCENARIO QUESTIONS
+2️⃣6️⃣ Page looks fine in Chrome but broken in Safari. Why?
+
+Expected:
+
+CSS compatibility issues or vendor prefixes missing.
+
+2️⃣7️⃣ CSS not applying in Angular component. Why?
+
+Expected:
+
+View encapsulation or wrong selector.
+
+2️⃣8️⃣ Figma design → UI mismatch. Why?
+
+Expected:
+
+Font loading, box sizing, or scaling issues.
+
+⭐ FINAL INTERVIEW ONE-LINER
+
+“As a Node and Angular developer, I focus on semantic HTML, responsive layouts using Flexbox/Grid, component-scoped styles, and accessibility, ensuring UI is performant and maintainable.”
+
+🔥 MOST IMPORTANT TOPICS TO REVISE (Before Interview)
+
+✔ Flexbox
+✔ Grid
+✔ Responsive units
+✔ Accessibility
+✔ Angular style encapsulation
+✔ DOM vs CSS rendering
+
+
+
+
+
+
+
+HTML INTERVIEW QUESTIONS & ANSWERS
+🟢 BASIC HTML (Must Know)
+1️⃣ What is HTML?
+
+Answer:
+HTML (HyperText Markup Language) is used to structure web pages using elements like headings, paragraphs, links, images.
+
+<h1>Hello World</h1>
+<p>This is a paragraph</p>
+
+2️⃣ What are semantic HTML elements?
+
+Answer:
+Semantic elements clearly describe their meaning.
+
+Examples:
+
+<header>, <footer>, <article>, <section>, <nav>
+
+
+✔ Improves SEO
+✔ Improves accessibility
+
+3️⃣ Difference between div and span?
+div	span
+Block element	Inline element
+Takes full width	Takes only content width
+<div>Block</div>
+<span>Inline</span>
+
+4️⃣ What is DOCTYPE?
+
+Answer:
+Tells browser which HTML version is used.
+
+<!DOCTYPE html>
+
+5️⃣ Difference between id and class?
+id	class
+Unique	Reusable
+#id selector	.class selector
+🟡 INTERMEDIATE HTML (Most Asked)
+6️⃣ What is the difference between inline and block elements?
+
+Inline: span, a
+
+Block: div, p
+
+<span>Inline</span>
+<div>Block</div>
+
+7️⃣ What are meta tags?
+
+Answer:
+Provide metadata about the page.
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+8️⃣ What is accessibility (a11y)?
+
+Answer:
+Making web usable for people with disabilities.
+
+Examples:
+
+<img src="img.png" alt="Profile image">
+<button aria-label="Close">X</button>
+
+9️⃣ Difference between localStorage, sessionStorage, and cookies?
+Storage	Size	Lifetime
+localStorage	~5MB	Permanent
+sessionStorage	~5MB	Tab
+Cookies	~4KB	Expiry
+🔟 What is iframe?
+
+Answer:
+Embeds another HTML page.
+
+<iframe src="https://example.com"></iframe>
+
+🔹 CSS INTERVIEW QUESTIONS & ANSWERS
+🟢 BASIC CSS
+1️⃣ What is CSS?
+
+Answer:
+CSS styles HTML elements (color, layout, spacing).
+
+p {
+  color: blue;
+}
+
+2️⃣ Difference between class and id selectors?
+.class { }
+#id { }
+
+
+✔ id is unique
+✔ class reusable
+
+3️⃣ Box Model?
+
+Answer:
+Every element consists of:
+
+Content → Padding → Border → Margin
+
+div {
+  padding: 10px;
+  border: 1px solid;
+  margin: 20px;
+}
+
+4️⃣ Difference between display: none and visibility: hidden?
+display:none	visibility:hidden
+Removes element	Keeps space
+5️⃣ Inline vs Block vs Inline-block?
+Type	Width	Height
+Inline	❌	❌
+Block	✅	✅
+Inline-block	✅	✅
+🟡 INTERMEDIATE CSS (VERY IMPORTANT)
+6️⃣ Position types in CSS?
+Position	Description
+static	Default
+relative	Relative to itself
+absolute	Relative to nearest positioned parent
+fixed	Relative to viewport
+sticky	Hybrid
+position: absolute;
+top: 10px;
+
+7️⃣ Flexbox vs Grid?
+Flexbox	Grid
+1D layout	2D layout
+Row OR column	Rows AND columns
+8️⃣ Center a div (MOST ASKED)
+.parent {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+9️⃣ Z-index works only when?
+
+Answer:
+Only when position is not static.
+
+🔟 What is specificity?
+
+Priority order:
+
+Inline > ID > Class > Element
+
+🔴 ADVANCED CSS (4+ YEARS)
+1️⃣ What is BFC (Block Formatting Context)?
+
+Answer:
+A separate layout context.
+
+.container {
+  overflow: hidden;
+}
+
+
+Used to:
+✔ Fix margin collapse
+✔ Clear floats
+
+2️⃣ What are pseudo-classes and pseudo-elements?
+a:hover { }
+p::first-letter { }
+
+3️⃣ CSS variables?
+:root {
+  --primary: blue;
+}
+
+button {
+  background: var(--primary);
+}
+
+4️⃣ Responsive Design?
+
+Answer:
+Adjust UI for different screens.
+
+@media (max-width: 768px) {
+  body { font-size: 14px; }
+}
+
+5️⃣ How browser renders HTML + CSS?
+
+Answer:
+
+Parse HTML → DOM
+
+Parse CSS → CSSOM
+
+Render tree
+
+Layout
+
+Paint
+
+6️⃣ What is critical CSS?
+
+Answer:
+CSS needed for first paint.
+
+✔ Improves performance
+✔ Used in SSR apps
+
+7️⃣ CSS performance optimization?
+
+✔ Avoid deep selectors
+✔ Use class over tag
+✔ Minify CSS
+✔ Avoid !important
+
+🧠 MOST ASKED REAL INTERVIEW QUESTIONS (Quick List)
+
+✔ Difference between em, rem, %, px
+✔ How to make page responsive
+✔ How to handle cross-browser CSS
+✔ Flexbox alignment issues
+✔ Why height: 100% doesn’t work
+✔ What is object-fit
+✔ Shadow DOM basics
+
+🎯 ONE-LINE INTERVIEW ANSWERS (MEMORIZE)
+
+HTML: Structures content
+
+CSS: Styles and layouts
+
+Semantic HTML: Meaningful tags
+
+Flexbox: One-dimensional layout
+
+Grid: Two-dimensional layout
+
+Box model: Content + padding + border + margin

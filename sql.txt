@@ -1,0 +1,24 @@
+What is DB Connection Pooling?
+A)Instead of creating a new database connection for every request, we create a fixed set (pool) of connections once and reuse them.
+
+What happens WITHOUT pooling? (Interview point)
+New connection created for every API call
+Connection creation is slow
+DB gets overloaded
+App becomes slow or crashes
+⚠️ Oracle DB connections are heavy and costly
+
+Benefits of Connection Pooling (VERY IMPORTANT)
+Say this confidently 👇
+
+🚀 Faster response time
+🔁 Reuse connections
+📉 Less load on DB
+🛡 Prevents DB connection exhaustion
+📈 Better scalability
+
+What happens if you don’t close connection?
+👉 Pool gets exhausted → app hangs → DB errors
+
+What happens if pool is full?
+Requests wait until a connection is released or timeout occurs.

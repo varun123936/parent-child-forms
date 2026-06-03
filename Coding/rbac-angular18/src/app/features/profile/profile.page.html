@@ -1,0 +1,20 @@
+﻿<section class='page-header'>
+  <div>
+    <h1>Profile</h1>
+    <p>Profile data is available to all authenticated users.</p>
+  </div>
+</section>
+
+<div class='card profile-card' *ngIf='user() as u'>
+  <div class='avatar'>{{ initials() }}</div>
+  <div class='details'>
+    <div class='name'>{{ u.fullName }}</div>
+    <div class='muted'>{{ u.username }}</div>
+    <div class='chips'>
+      <span class='chip' *ngFor='let role of u.roles'>{{ role }}</span>
+    </div>
+    <div class='chips'>
+      <span class='chip accent' *ngFor='let perm of u.permissions'>{{ perm }}</span>
+    </div>
+  </div>
+</div>

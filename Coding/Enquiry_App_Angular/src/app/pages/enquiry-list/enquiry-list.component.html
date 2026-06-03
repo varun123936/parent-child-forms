@@ -1,0 +1,93 @@
+<section class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Enquiries</h1>
+    <a class="btn btn-primary btn-sm" routerLink="/submit-enquiry">New Enquiry</a>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+      <form [formGroup]="filterForm" class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="searchText">Search</label>
+          <input id="searchText" type="text" class="form-control" formControlName="searchText" placeholder="Name, title, email..." />
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="categoryId">Category</label>
+          <select id="categoryId" class="form-select" formControlName="categoryId">
+            <option [ngValue]="0">All categories</option>
+            <option *ngFor="let category of categories" [ngValue]="category.categoryId ?? category.id ?? 0">
+              {{ category.categoryName ?? category.name ?? 'Unnamed' }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="statusId">Status</label>
+          <select id="statusId" class="form-select" formControlName="statusId">
+            <option [ngValue]="0">All statuses</option>
+            <option *ngFor="let status of statuses" [ngValue]="status.statusId ?? status.id ?? 0">
+              {{ status.statusName ?? status.name ?? 'Unnamed' }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-12 col-md-2 d-grid gap-2">
+          <button type="button" class="btn btn-outline-primary" (click)="applyFilter()" [disabled]="isFiltering">
+            {{ isFiltering ? 'Filtering...' : 'Filter' }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="resetFilter()">Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <div *ngIf="isLoading" class="p-3 text-muted">Loading enquiries...</div>
+
+      <div *ngIf="!isLoading && enquiries.length === 0" class="p-3 text-muted">No enquiries found.</div>
+
+      <div class="table-responsive" *ngIf="!isLoading && enquiries.length > 0">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Title</th>
+              <th>Customer</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let enquiry of enquiries">
+              <td>#{{ getEnquiryId(enquiry) }}</td>
+              <td>{{ getEnquiryTitle(enquiry) }}</td>
+              <td>{{ getCustomerName(enquiry) }}</td>
+              <td>{{ getCategoryDisplay(enquiry) }}</td>
+              <td>{{ getStatusDisplay(enquiry) }}</td>
+              <td>{{ getCreatedOn(enquiry) }}</td>
+              <td>
+                <div class="d-flex justify-content-end gap-2">
+                  <button type="button" class="btn btn-sm btn-outline-primary" (click)="editEnquiry(enquiry)">Edit</button>
+                  <button
+                    *ngIf="canDeleteEnquiry"
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="deleteEnquiry(enquiry)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

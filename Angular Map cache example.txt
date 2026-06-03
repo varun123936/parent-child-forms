@@ -1,0 +1,303 @@
+@Injectable({ providedIn: 'root' })
+export class ProductService {
+  private productCache = new Map<number, Observable<Product>>();
+
+  constructor(private http: HttpClient) {}
+
+  getProduct(id: number): Observable<Product> {
+    // Check if already cached
+    if (!this.productCache.has(id)) {
+      // Create new cached observable
+      const product$ = this.http.get<Product>(`/api/products/${id}`).pipe(
+        shareReplay(1), // Cache this product
+        tap(p => console.log(`Loaded product ${id}`))
+      );
+      this.productCache.set(id, product$);
+    }
+    
+    return this.productCache.get(id)!;
+  }
+
+  clearCache() {
+    this.productCache.clear();
+  }
+}
+
+// Product page with multiple components
+@Component({
+  selector: 'app-product-page',
+  template: `
+    <app-product-header [productId]="productId"></app-product-header>
+    <app-product-details [productId]="productId"></app-product-details>
+    <app-product-reviews [productId]="productId"></app-product-reviews>
+    <app-related-products [productId]="productId"></app-related-products>
+  `
+})
+export class ProductPageComponent {
+  productId = 123;
+}
+
+// Each child component uses the same cached product
+@Component({
+  selector: 'app-product-header',
+  template: `
+    <div *ngIf="product$ | async as product">
+      <h1>{{ product.name }}</h1>
+      <span class="price">{{ product.price | currency }}</span>
+    </div>
+  `
+})
+export class ProductHeaderComponent {
+  @Input() productId!: number;
+  product$!: Observable<Product>;
+
+  constructor(private productService: ProductService) {}
+
+  ngOnInit() {
+    this.product$ = this.productService.getProduct(this.productId);
+  }
+}
+
+@Component({
+  selector: 'app-product-details',
+  template: `
+    <div *ngIf="product$ | async as product">
+      <p>{{ product.description }}</p>
+      <ul>
+        <li *ngFor="let spec of product.specifications">
+          {{ spec }}
+        </li>
+      </ul>
+    </div>
+  `
+})
+export class ProductDetailsComponent {
+  @Input() productId!: number;
+  product$!: Observable<Product>;
+
+  constructor(private productService: ProductService) {}
+
+  ngOnInit() {
+    this.product$ = this.productService.getProduct(this.productId);
+  }
+}
+```
+
+**Result:**
+```
+GET /api/products/123   200  ← Only ONE request
+// All 4 child components share the cached product data!
+
+
+
+---------------------------------------------------------------------------------------------------------------------------------
+Real-Time Dashboard Metrics
+
+@Injectable({ providedIn: 'root' })
+export class DashboardService {
+  // Refresh metrics every 30 seconds, cache and share
+  private metrics$ = timer(0, 30000).pipe(
+    switchMap(() => this.http.get<Metrics>('/api/metrics')),
+    shareReplay(1), // All subscribers get latest cached value
+    tap(m => console.log('Metrics updated:', m))
+  );
+
+  constructor(private http: HttpClient) {}
+
+  getMetrics() {
+    return this.metrics$;
+  }
+}
+
+// Multiple dashboard widgets
+@Component({
+  selector: 'app-sales-widget',
+  template: `
+    <div class="widget">
+      <h3>Total Sales</h3>
+      <h1>{{ (metrics$ | async)?.totalSales | currency }}</h1>
+    </div>
+  `
+})
+export class SalesWidgetComponent {
+  metrics$ = this.dashboard.getMetrics();
+  
+  constructor(private dashboard: DashboardService) {}
+}
+
+@Component({
+  selector: 'app-users-widget',
+  template: `
+    <div class="widget">
+      <h3>Active Users</h3>
+      <h1>{{ (metrics$ | async)?.activeUsers }}</h1>
+    </div>
+  `
+})
+export class UsersWidgetComponent {
+  metrics$ = this.dashboard.getMetrics();
+  
+  constructor(private dashboard: DashboardService) {}
+}
+
+@Component({
+  selector: 'app-revenue-widget',
+  template: `
+    <div class="widget">
+      <h3>Revenue</h3>
+      <h1>{{ (metrics$ | async)?.revenue | currency }}</h1>
+    </div>
+  `
+})
+export class RevenueWidgetComponent {
+  metrics$ = this.dashboard.getMetrics();
+  
+  constructor(private dashboard: DashboardService) {}
+}
+```
+
+**Result:**
+```
+GET /api/metrics   200  ← Request every 30 seconds
+// All 3 widgets update simultaneously with same data!
+
+
+-------------------------------------------------------------------------------------------------------------------------------------
+
+Shoppng Cart System
+
+
+@Injectable({ providedIn: 'root' })
+export class CartService {
+  private cartSubject = new BehaviorSubject<CartItem[]>([]);
+  
+  // Share cart state across entire app
+  cart$ = this.cartSubject.asObservable().pipe(
+    shareReplay(1) // Cache latest cart state
+  );
+
+  // Computed values
+  cartTotal$ = this.cart$.pipe(
+    map(items => items.reduce((sum, item) => sum + item.price * item.quantity, 0))
+  );
+
+  itemCount$ = this.cart$.pipe(
+    map(items => items.reduce((sum, item) => sum + item.quantity, 0))
+  );
+
+  constructor(private http: HttpClient) {
+    // Load cart from server on init
+    this.loadCart();
+  }
+
+  private loadCart() {
+    this.http.get<CartItem[]>('/api/cart').subscribe(
+      items => this.cartSubject.next(items)
+    );
+  }
+
+  addItem(product: Product) {
+    const currentCart = this.cartSubject.value;
+    const existingItem = currentCart.find(item => item.productId === product.id);
+
+    if (existingItem) {
+      existingItem.quantity++;
+    } else {
+      currentCart.push({
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity: 1
+      });
+    }
+
+    this.cartSubject.next([...currentCart]);
+    
+    // Sync with server
+    this.http.post('/api/cart', currentCart).subscribe();
+  }
+
+  removeItem(productId: number) {
+    const currentCart = this.cartSubject.value.filter(
+      item => item.productId !== productId
+    );
+    this.cartSubject.next(currentCart);
+    this.http.post('/api/cart', currentCart).subscribe();
+  }
+}
+
+// Header shows cart count
+@Component({
+  selector: 'app-header',
+  template: `
+    <div class="cart-icon">
+      🛒 <span class="badge">{{ itemCount$ | async }}</span>
+    </div>
+  `
+})
+export class HeaderComponent {
+  itemCount$ = this.cartService.itemCount$;
+  
+  constructor(private cartService: CartService) {}
+}
+
+// Cart page shows items
+@Component({
+  selector: 'app-cart',
+  template: `
+    <div *ngFor="let item of cart$ | async">
+      {{ item.name }} - {{ item.quantity }} × {{ item.price | currency }}
+    </div>
+    <div class="total">
+      Total: {{ total$ | async | currency }}
+    </div>
+  `
+})
+export class CartComponent {
+  cart$ = this.cartService.cart$;
+  total$ = this.cartService.cartTotal$;
+  
+  constructor(private cartService: CartService) {}
+}
+
+// Product page can add to cart
+@Component({
+  selector: 'app-product',
+  template: `
+    <button (click)="addToCart(product)">Add to Cart</button>
+  `
+})
+export class ProductComponent {
+  constructor(private cartService: CartService) {}
+
+  addToCart(product: Product) {
+    this.cartService.addItem(product);
+  }
+}
+
+-------------------------------------------------------------------------------------------------------------------------------------
+ShareReplay Example
+
+@Injectable({ providedIn: 'root' })
+export class UserService {
+  private refresh$ = new Subject<void>();
+
+  users$ = this.refresh$.pipe(
+    startWith(null),
+    switchMap(() => this.http.get<User[]>('/api/users')),
+    shareReplay(1)
+  );
+
+  constructor(private http: HttpClient) {}
+
+  refreshUsers() {
+    this.refresh$.next();
+  }
+
+  addUser(user: User) {
+    return this.http.post('/api/users', user).pipe(
+      tap(() => this.refreshUsers())
+    );
+  }
+}
+------------------------------------------------------------------------------------------------------------------------------------------

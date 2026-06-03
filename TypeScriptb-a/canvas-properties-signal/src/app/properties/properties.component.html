@@ -1,0 +1,17 @@
+<!-- Signals: template reads state.selectedField() directly, no RxJS async pipe. -->
+<div class="p-3 border rounded bg-light">
+      <h5>Properties Panel</h5>
+
+      @if (state.selectedField(); as field) {
+
+        <label class="form-label">Edit Label</label>
+        <input
+          class="form-control"
+          [ngModel]="field.label"
+          (ngModelChange)="state.updateLabel($event)"
+        />
+
+      } @else {
+        <p>Select a field from canvas</p>
+      }
+    </div>

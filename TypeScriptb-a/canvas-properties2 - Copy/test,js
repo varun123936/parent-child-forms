@@ -1,0 +1,2765 @@
+// Parent code for Multi form Templates
+var parentHtmlCd = "";
+
+// Flag for Attachment Applicable Indication
+var isAccNtcReq = true;
+var is572ELetterReq = false;
+var is569ELetterReq = false;
+var sendToPartyId = "";
+
+// Translation dictionary code reference to fetch data from DB
+var trnsDicCdSuffix = "";
+
+var selectedFormId = '';
+var selectedOption = '';
+var locale = 'en_US';
+var la100TskSelection = new Map();
+var la100attchPgs = 4;
+var la150attchPgs = 4;
+var scale = 1; // Initial scale
+var applyScale = 1; // Initial scale
+
+//Variables for runtime header generation
+var rtHdDocketNum = '';
+var rtLADocketNum = '';
+var rtHdNoticeId = '';
+var autosaveFlow = false;
+var diffMins = null;
+
+const allowedFormIDs = [
+    'NCHLA305', 'NCHLA318', 'NCHLA319', 'NCHLA320', 'NCHLA321', 'NCHLA322',
+    'NCHLA323', 'NCHLA324', 'NCHLA325', 'NCHLA326', 'NCHLA327', 'NCHLA329',
+    'NCHLA330', 'NCHLA331', 'NCHLA332', 'NCHLA333', 'NCHLA334', 'NCHLA335',
+    'NCHLA336', 'NCHLA337', 'NCHLA338', 'NCHLA339', 'NCHLA340', 'NCHLA341',
+    'NCHLA342', 'NCHLA343', 'NCHLA344', 'NCHLA345', 'NCHLA346', 'NCHLA347',
+    'NCHLA348', 'NCHLA349', 'NCHLA350', 'NCHLA354', 'NCHLA355', 'NCHLA356',
+    'NCHLA358', 'NCHLA359', 'NCHLA301', 'NCHLA302', 'NCHLA303', 'NCHLA304',
+    'NCHLA353', 'HA355', 'NCHLA309', 'NCHLA310', 'NCHLA311', 'NCHLA312',
+    'NCHLA313', 'NCHLA314', 'NCHLA315', 'NCHLA316', 'NCHLA317', 'NCHLA328',
+    'NCHLA362', 'NCHLA371', 'NCHLA372'
+];
+
+const LAFormIDs = ['LA100','LA150','LA210','LA220','NCLLA200','NCLLA230','NCLLA250','NCLLA270','NCLLA275']
+
+var autosaveEnabled = false; // Flag to control autosave
+var AUTOSAVE_INTERVAL_ID = null; // per-tab autosave loop handle
+
+// Function to check button text and enable/disable autosave
+function checkButtonText() {
+    let button = document.getElementById("processNotice"); // Get button by ID
+    if (button) {
+        let buttonText = button.innerText.trim().toLowerCase(); // Get inner text
+        autosaveEnabled = buttonText === "save"; // Enable if "Save", disable if "Send"
+    }
+}
+
+var theCSS = '';
+$.ajax({
+    url: './stylesheets/global.css',
+    type: "GET",
+    async: false,
+})
+    .done(function (data) {
+        theCSS = data;
+    });
+
+function startAutosaveLoop(cntnId) {
+    if (!autosaveEnabled) return;
+    if (AUTOSAVE_INTERVAL_ID !== null) return; // already running
+
+    AUTOSAVE_INTERVAL_ID = setInterval(async () => {
+        if (!autosaveEnabled) return;
+
+        autosaveFlow = true;
+
+        $("#contentSavingMsg").remove();
+        $("#editorBtns").prepend(`<div id="contentSavingMsg">Content Saving...</div>`);
+
+        await saveEditedNotice();
+
+        setTimeout(() => {
+            $("#contentSavingMsg").fadeOut(500, function () {
+                $(this).remove();
+            });
+        }, 7000);
+
+        autosaveFlow = false;
+    }, 120000); // every 2 minutes
+}
+
+/** Stops the autosave loop for this tab */
+function stopAutosaveLoop() {
+    if (AUTOSAVE_INTERVAL_ID !== null) {
+        clearInterval(AUTOSAVE_INTERVAL_ID);
+        AUTOSAVE_INTERVAL_ID = null;
+    }
+    sessionStorage.removeItem('autosaveScheduled');
+}
+
+async function loadNotice() {
+
+    $("#tmptButtons").hide();
+    $("#editorBtns").hide();
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var action = requestParams.get('action');
+    var auditAction = requestParams.get('auditAction');
+    var cntnId = requestParams.get('cntnId');
+    var noticeId = requestParams.get('noticeId');
+    var prevScreen = requestParams.get('prevScreen');
+    var initialNoticeId = requestParams.get('initialNoticeId');
+    selectedFormId = requestParams.get('selectedFormId');
+
+    if (action === 'openEditor') {
+        $("#editorBtns").show();
+
+        // Load data from DB.        
+        if (parentHtmlCd && parentHtmlCd != "")
+            trnsDicCdSuffix = parentHtmlCd;
+        else
+            trnsDicCdSuffix = formId;
+        
+        if(trnsDicCdSuffix != 'NCHLA360' && trnsDicCdSuffix != 'NCLLA200')
+            loadDBDetails();
+
+        if (cntnId && cntnId != 'undefined') {
+            var savedDate = await getEditNoticeContent(cntnId, 'docEditor');
+
+            if (formId == 'LA100') {
+                loadTaskList(cntnId);
+            }
+
+            $(".thr_rt_header").remove();
+            $(".thr_ft_header").remove();
+            $(".custom_Valued").removeAttr("value");
+            $(".custom_Valued").removeClass("custom_Valued");
+            $("#editorBtns").prepend(`<div id="svMsg">Last Saved: ${savedDate}</div>`);
+        }
+
+        if (initialNoticeId && initialNoticeId != 'undefined' && initialNoticeId > 0) {
+            await setInitialNoticeData(initialNoticeId, noticeId);
+        }
+        loadAscii();
+        generateQRCode(noticeId);
+
+        hideOnEditor();
+        $(".pdf-page").addClass('dynamic-editor'); //Remove this class on save operation
+        $(".mceNonEditable").addClass('non-edits'); //Remove this class on save operation
+        $(".covernoticeId").addClass("noticeFont");
+        $(".edTxtHolder").addClass("blueText");
+        $(".greyTxtHld").addClass("greyTextBg");
+
+        $("#cancel").html("Close");
+
+        var spinner = document.createElement('div');
+        var spinnerOverlay = document.createElement('div');
+        var message = document.createElement('div');
+
+        spinner.id = 'spinner';
+        spinner.style.display = 'none';
+
+        spinnerOverlay.id = 'spinner-overlay'
+        spinnerOverlay.style.display = 'none';
+
+        message.id = 'spinner-message';
+        message.textContent = 'Please wait...';
+
+        spinnerOverlay.appendChild(message);
+
+        var container = document.querySelector('.html-container');
+
+        // Insert the spinner into the html-container element
+        container.prepend(spinner);
+        container.prepend(spinnerOverlay);
+
+        window.onload = function () {
+            // Select the element with class "selected-drag"
+            let selectedElement = document.querySelector(".selected-drag");
+
+            // Extract template ID, e.g., 'DISMTL' from 'TTL-TYPORD-DISMTL'
+            let parts = selectedElement ? selectedElement.id.split("-") : null;
+            if (parts && parts.length >= 3) {
+                window.currentTemplateId = parts[2];
+            }
+        };
+        defaultZoomIn();
+
+        let initialSavedContent = sessionStorage.getItem(`templateContent-${window.currentTemplateId}`);
+        let initialDefaultContent = $(`#CNT-TYPORD-${window.currentTemplateId}`).html();
+        let contentToDisplay = initialSavedContent || initialDefaultContent;
+
+        tinymce.get("my-expressjs-tinymce-app").setContent(contentToDisplay);
+
+    }
+    else if (action === 'generateHtml2Pdf') {
+        try{ 
+            // Load data from DB.
+            if (parentHtmlCd && parentHtmlCd != "")
+                trnsDicCdSuffix = parentHtmlCd;
+            else
+                trnsDicCdSuffix = formId;
+
+            if(trnsDicCdSuffix != 'NCHLA360' && trnsDicCdSuffix != 'NCLLA200')
+                loadDBDetails();
+    
+            if (cntnId && cntnId != 'undefined') {
+                await getEditNoticeContent(cntnId);
+            }
+    
+            if (auditAction && auditAction === 'Update') {
+                await updateNoticeDataOnSend(noticeId);
+                loadAscii();
+                loadConstants();
+                $(".covernoticeId").addClass("noticeFont");
+                updateprePdfPGenerate();
+            }
+            else if (auditAction && auditAction === 'directSend') {
+                await setInitialNoticeData(initialNoticeId, noticeId);
+                loadAscii();
+                loadConstants();
+                $(".covernoticeId").addClass("noticeFont");
+                prePdfGenerate();
+            }
+            else {
+                await setNoticeDataOnSend(noticeId);
+                loadAscii();
+                loadConstants();
+                $(".covernoticeId").addClass("noticeFont");
+                prePdfGenerate();
+            }
+            await generateQRCode(noticeId);
+            await generatePDF('scubi');
+        }  
+        catch (err) {
+            logger("error", err.message + " " + err.stack)
+        }
+    }
+    else if (action === 'saveLocaleVersion') {
+        $("#editorBtns").show();
+
+        if (noticeId && noticeId != 'undefined' && noticeId > 0) {
+            await setNoticeDataOnSend(noticeId);
+        }
+
+        loadAscii();
+        loadConstants();
+        await generateQRCode(noticeId);
+        setTimeout(async function () {
+            await saveLocaleVersion();
+        }, 5000);
+
+    }
+
+    if (prevScreen && (prevScreen == 'appealNotice' || prevScreen == 'boardMinutesNotice')) {
+        $('#processNotice').html('Send')
+    }
+    else {
+        $('#processNotice').html('Save');
+    }
+
+    resetZoom();
+    checkButtonText(); // Check button text before each autosave attempt
+
+    if (autosaveEnabled && !LAFormIDs.includes(formId) && !sessionStorage.getItem('autosaveScheduled')) {
+        inUse = null;
+    }
+
+    if (autosaveEnabled && !LAFormIDs.includes(formId) && !sessionStorage.getItem('autosaveScheduled')) {
+        $.ajax({
+            url: tinyurl + '/getInUseStatusByCntntId?cntnId=' + cntnId,
+            type: "GET",
+            async: false,
+            dataType: "json",
+        })
+        .done(function (data) {
+            inUse = data.inUseInd;
+        });
+
+        $.ajax({
+            url: tinyurl + '/getModifiedDateByCntntId?cntnId=' + cntnId,
+            type: "GET",
+            async: false,
+            dataType: "json",
+        })
+            .done(function (data) {
+                const modifiedDateStr = data.saveDate;  // e.g. "08-28-2025 08:13:11 AM"
+
+                // Parse manually into a Date
+                const [datePart, timePart, meridian] = modifiedDateStr.split(" ");
+                const [month, day, year] = datePart.split("-");
+                let [hour, minute, second] = timePart.split(":");
+
+                hour = parseInt(hour, 10);
+                if (meridian === "PM" && hour !== 12) hour += 12;
+                if (meridian === "AM" && hour === 12) hour = 0;
+
+                const modifiedDate = new Date(
+                    year,                // YYYY
+                    month - 1,           // month index (0-based)
+                    day,                 // DD
+                    hour,                // HH (24h)
+                    minute,
+                    second
+                );
+
+                let now = new Date(); // current system time
+
+                // Detect user timezone
+                const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                // console.log("User TimeZone:", userTimeZone);
+
+                // ✅ Only convert NOW if user is not in US
+                if (userTimeZone !== "America/New_York") {
+                    now = new Date(
+                        new Date().toLocaleString("en-US", { timeZone: "America/New_York" })
+                    );
+                }
+
+                const diffMs = now - modifiedDate;
+                diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+                // console.log("Modified date:", modifiedDate.toString());
+                // console.log("Current date:", now.toString());
+                console.log("Difference in minutes:", diffMins);
+                // console.log("Difference in hours:", diffHours);
+
+                if(diffMins && diffMins>4){
+                    inUse=null
+                } else if(diffMins && diffMins<5){
+                    inUse='Y'
+                }
+            });
+    }
+
+    // Case already in use → show popup
+    if (!LAFormIDs.includes(formId) && cntnId && autosaveEnabled &&
+        !sessionStorage.getItem('autosaveScheduled') && (inUse != null)) {
+
+        var popupOverlay = document.createElement('div');
+        popupOverlay.id = 'loadNoticePopup';
+        popupOverlay.style = `
+        position: fixed; z-index: 9999; top: 0; left: 0;
+        width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);`;
+        var popupBox = document.createElement('div');
+        popupBox.style = `
+        background: white; padding: 20px; margin: 15% auto;
+        width: 400px; border-radius: 8px; position: relative;`;
+        popupBox.innerHTML = `
+            <p>This case is currently being edited by another user.</p>
+            <p>Do you want to continue loading the notice?</p>
+            <div>
+                <label><input type="radio" name="popupChoice" value="yes"> Yes</label>
+                <label style="margin-left: 20px;"><input type="radio" name="popupChoice" value="no" checked> No</label>
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button id="popupOkBtn">OK</button>
+            </div>`;
+        popupOverlay.appendChild(popupBox);
+        var container = document.querySelector('.html-container');
+        container.prepend(popupOverlay);
+
+        const userChoice = await new Promise((resolve) => {
+            document.getElementById("popupOkBtn").addEventListener("click", () => {
+                const selectedVal = document.querySelector("input[name='popupChoice']:checked").value;
+                popupOverlay.remove();
+                resolve(selectedVal);
+            });
+        });
+
+        if (userChoice !== 'yes') {
+            stopAutosaveLoop(); // ensure no autosave in this tab
+            window.close();
+            console.log("User cancelled the notice loading.");
+            return;
+        }
+
+        // ✅ User clicked "Yes" → allow editing, but still no autosave in Tab2
+        await reloadNoticeContent(cntnId);
+    }
+
+    // Case not in use → Tab1 acquires lock and starts autosave
+    if (!LAFormIDs.includes(formId) && cntnId && autosaveEnabled &&
+        !sessionStorage.getItem('autosaveScheduled') && (inUse == null)) {
+        $.ajax({
+            url: '/updateInUseStatus',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                cntnId: cntnId,
+                inUseInd: 'Y'
+            })
+        })
+            .done(function (response) {
+                console.log('Update successful:', response);
+                startAutosaveLoop(cntnId); // 🚀 autosave only for Tab1
+            })
+            .fail(function (xhr, status, error) {
+                console.error('Update failed:', xhr.responseText);
+                alert('Failed to update IN_USE_IND.');
+            });
+    }
+
+    if (autosaveEnabled && !sessionStorage.getItem('autosaveScheduled')) {
+        sessionStorage.setItem('autosaveScheduled', 'true');
+        setTimeout(async () => {
+            if(!cntnId){
+            await saveEditedNotice();
+            }
+        }, 500);
+    }
+    if(autosaveEnabled){
+        startAutosaveLoop(cntnId);
+    }
+}
+
+async function generateQRCode(noticeId) {
+    noticeId = noticeId && noticeId != 'undefined' && noticeId > 0 ? noticeId : "99999";
+    $.ajax({ url: tinyurl + '/generateQRCode?formId=' + formId + '&qrNumber=' + noticeId, async: false }).done(function (data) {
+        $('.qrCode').html(`<img width='60px' height='60px' style="padding-bottom: 5pt" src='` + data + `'>`);
+    })
+}
+
+
+async function getEditNoticeContent(noticeId) {
+    var savdDate = '';
+    $.ajax({ url: tinyurl + '/getHtml?noticeId=' + noticeId, async: false })
+        .done(function (data) {
+            var htmlContent = data.htmlRvd;
+            savdDate = data.savedDate;
+            var base64Matcher = /^[A-Za-z0-9+/]+={0,2}$/;
+            //var base64Matcher = new RegExp("^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$");
+
+            if (base64Matcher.test(htmlContent)) {
+                let decodedValue = atob(htmlContent);
+                document.getElementById("my-expressjs-tinymce-app").innerHTML = decodedValue;
+            } else {
+                document.getElementById("my-expressjs-tinymce-app").innerHTML = htmlContent;
+            }
+        });
+
+    return savdDate;
+}
+
+async function reloadNoticeContent(noticeId) {
+    try {
+        const savedDate = await getEditNoticeContent(noticeId); 
+
+        // After your original function runs, make sure TinyMCE also gets updated
+        const rawHtml = document.getElementById("my-expressjs-tinymce-app").innerHTML;
+
+        // Safer decode check
+        let decodedValue = rawHtml;
+        try {
+            decodedValue = atob(rawHtml);
+        } catch (e) {
+            decodedValue = rawHtml;
+        }
+
+        // ✅ Apply into TinyMCE correctly
+        tinymce.get("my-expressjs-tinymce-app").setContent(decodedValue);
+
+        return savedDate;
+    } catch (err) {
+        console.error("❌ Failed to reload notice:", err);
+        return '';
+    }
+}
+
+
+
+async function getNoticeContent(formId) {
+    $.ajax({ url: tinyurl + '/getHtmlTmplt?formId=' + formId, async: false })
+        .done(function (data) {
+            var htmlContent = data;
+            var base64Matcher = /^[A-Za-z0-9+/]+={0,2}$/;
+            //var base64Matcher = new RegExp("^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$");
+
+            if (base64Matcher.test(htmlContent)) {
+                let decodedValue = atob(htmlContent);
+                document.getElementById("my-expressjs-tinymce-app").innerHTML = decodedValue;
+            } else {
+                document.getElementById("my-expressjs-tinymce-app").innerHTML = htmlContent;
+            }
+
+        });
+
+}
+async function saveTemplate() {
+    // Not to delete: Part of Unused common implementation
+}
+
+async function testJson() {
+
+    const requestParams = (new URL(document.location)).searchParams;
+
+    var noticeId = document.getElementById('noticeId').value;
+    window.open(tinyurl + '/' + formId + '.html?action=createTemplate&auditAction=testJson&formId=' + formId + '&noticeId=' + noticeId, "_blank");
+}
+
+async function saveEditedNotice() {
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var localeCd = requestParams.get('localeCd');
+    loadAttachments(localeCd)
+
+    //resetZoom();
+    var localFormID = sessionStorage.getItem('formID');
+    let formId;
+    if(!localFormID){
+        formId = requestParams.get("selectedFormId");
+    }else{
+        formId = localFormID;
+    }
+    preSave();
+    var content = tinymce.get("my-expressjs-tinymce-app").getContent();
+
+    const result = window.btoa(encodeURIComponent(content).replace(/%([0-9A-F]{2})/g,
+        function toSolidBytes(match, p1) {
+            return String.fromCharCode('0x' + p1);
+        }));;
+    const blob = new Blob([result]);
+    const slice = blob.slice(0, 100, { type: "application/octet-stream" });
+
+
+    var appealSS = requestParams.get('appealSS');
+    var initialNoticeId = requestParams.get('initialNoticeId');
+    var prevScreen = requestParams.get('prevScreen');
+    var partyId = requestParams.get('partyId');
+    var cntnId = requestParams.get('cntnId');
+
+    if (autosaveFlow) {
+        prevScreen = "autoSaveFlow"
+    }
+
+    let formData1 = new FormData();
+    formData1.append("files", blob);
+    formData1.append("appealSS", appealSS);
+    formData1.append("prevScreen", prevScreen);
+    formData1.append("initialNoticeId", initialNoticeId);
+    formData1.append("partyId", partyId);
+    formData1.append("formId", formId);
+    formData1.append("cntnId", cntnId);
+    formData1.append("selectedFormId", selectedFormId);
+    formData1.append("selectedOption", selectedOption);
+    //formData1.append("la100TskSelection", JSON.stringify(mapToObj(la100TskSelection)));
+    formData1.append("contentEdited", contentEdited);
+
+    $.ajax({
+        url: tinyurl + '/saveCntnData',
+        type: 'POST',
+        data: formData1,
+        //async: false,
+        processData: false,
+        contentType: false,
+        success: async function (data) {
+            var path = window.location.href;
+            path = path.replace(/(cntnId=).*?(&)/, 'cntnId=' + data.csId + '&');
+            path = path.replace(/(selectedFormId=).*?(&)/, 'selectedFormId=' + selectedFormId + '&');
+            if (path.includes("selectedOptionId") && selectedOption && selectedOption != '') {
+                if (path.match(/(selectedOptionId=).*?(&)/)) {
+                    path = path.replace(/(selectedOptionId=).*?(&)/, ' asd');
+                }
+                else {
+                    path = path.replace(/(selectedOptionId=).*/, 'selectedOptionId=' + selectedOption);
+                }
+            }
+            else if (selectedOption && selectedOption != '') {
+                path += '&selectedOptionId=' + selectedOption;
+            }
+
+            var serviveUrl = scubiAppUrl + '/Appeals/handleTinyMceNoticeController.htm?appealSS=' + appealSS
+                + '&cntnId=' + data.csId
+                + '&initialNoticeId=' + initialNoticeId
+                + '&prevScreen=' + prevScreen
+                + '&selectedFormId=' + selectedFormId
+                + '&selectedOptionId=' + selectedOption;
+
+            if (formId = 'LA100') {
+                serviveUrl += '&la100tskSelection=' + JSON.stringify(mapToObj(la100TskSelection));
+            }
+
+            serviveUrl += '&partyId=' + partyId
+                + '&useContext=true'
+                + '&nvpath=' + btoa(path);
+
+            if (!cntnId || prevScreen != 'autoSaveFlow') {
+                if (prevScreen && (prevScreen == 'appealNotice' || prevScreen == 'boardMinutesNotice')) {
+                    window.opener.location.href = serviveUrl;
+                    window.close();
+                } else {
+                    window.location.href = serviveUrl;
+                }
+            }
+            var savedDate = data.saveDate
+
+            $("#svMsg").remove(); // Remove the previous saved message
+            $("#editorBtns").prepend(`<div id="svMsg">Last Saved: ${savedDate}</div>`);
+
+        },
+        error: function (err) {
+            logger("error", err + " " + err.stack);
+        }
+    });
+
+    postSaves();
+}
+
+function generateCompletePdf(action) {
+    // Show the spinner
+    const spinner = document.getElementById('spinner');
+    spinner.style.display = 'block';
+
+    const spinnerOverlay = document.getElementById('spinner-overlay');
+    spinnerOverlay.style.display = 'flex';
+
+    // Disable the button to prevent multiple clicks
+    const button = document.getElementById(action);
+    button.disabled = true;
+
+    // Pre-generate or preview the PDF based on the action
+    if (action === 'previewNotice') {
+        prePreviewPdf();
+    } else {
+        prePdfGenerate();
+    }
+
+    // Delay the PDF generation and hide the spinner afterward
+    setTimeout(async function () {
+        await generatePDF(action);
+    }, 200);
+}
+
+async function generatePDF(action) {
+
+    try {
+    const requestParams = (new URL(document.location)).searchParams;
+    const localeCd = requestParams.get('localeCd');
+    const auditAction = requestParams.get('auditAction');
+    var localFormID = sessionStorage.getItem('formID');
+    let formId;
+    if (!localFormID) {
+        formId = requestParams.get("selectedFormId");
+    } else {
+        formId = localFormID;
+    }
+    const noticeId = requestParams.get('noticeId');    
+    logger("info", "Logging for noticeId: " + noticeId);
+
+    generateQRCode(noticeId)
+
+    // Load Attachments from DB based upon flag if saved version not available i.e ., auditAction == 'Update'
+    if (!(auditAction && auditAction == 'Update')) {
+        if(trnsDicCdSuffix != 'NCHLA360' && trnsDicCdSuffix != 'NCLLA200')
+            loadAttachments(localeCd);
+        else {
+            loadAccNotice();
+        }
+    }
+    // Convert to spansih version, if localeCd is 'es_US'
+    if (isDynNtcTrnsEnbld && isDynNtcTrnsEnbld == 'Y' && localeCd && localeCd == 'es_US') {
+        if(trnsDicCdSuffix != 'NCHLA360' && trnsDicCdSuffix != 'NCLLA200')
+            processTranslation();
+        else if(auditAction && auditAction == 'Update')
+            processNonDicTranslation();
+    }
+    logger("info", "Generate Pdf - INITIATED with HTML");
+
+    logger("info", document.getElementById("my-expressjs-tinymce-app").innerHTML);
+
+    if (formId === 'LA100' || allowedFormIDs.includes(formId)) {
+        
+            const apiUrl = getTinyExportPdfUrl();
+            const fullContent = document.getElementById("my-expressjs-tinymce-app").innerHTML;
+            logger("info", "Generate Pdf - Stage 1");
+
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = fullContent;
+
+            const attachmentIds = ["nc572EpampletLetter", "ncDes569ELetter", "accessibilityNotice"];
+            let attachmentsContent = "";
+            attachmentIds.forEach(id => {
+                const el = tempDiv.querySelector(`#${id}`);
+                if (el) {
+                    attachmentsContent += el.innerHTML;
+                    el.style.display = 'none';
+                }
+            });
+            logger("info", "Generate Pdf - Stage 2");
+
+            let coverPageContent = "";
+            if (formId === 'LA100') {
+                const pgHeaders = tempDiv.querySelectorAll("#pg-header");
+                pgHeaders.forEach(pgHeader => {
+                    pgHeader.style.display = 'none';
+                });
+            } else if (allowedFormIDs.includes(formId)) {
+                coverPageContent = tempDiv.querySelector("#cover-page")?.outerHTML || "";
+                const secondPgHeaders = tempDiv.querySelectorAll(".flex.SECOND_PGHEADER");
+                secondPgHeaders.forEach(pgHeader => {
+                    pgHeader.style.display = 'none';
+                });
+                if (coverPageContent) {
+                    tempDiv.querySelector("#cover-page").remove();
+                }
+            }
+            logger("info", "Generate Pdf - Stage 3");
+
+            const updatedCoverPageContent = await replaceRelativeImagePaths(coverPageContent);
+            const updatedMaincontent = await replaceRelativeImagePaths(tempDiv.innerHTML);
+            const updatedAttacmentContent = await replaceRelativeImagePaths(attachmentsContent);
+
+            const mainBlob = await generatePdfBlob(apiUrl, updatedMaincontent, "mainBlob");
+            const attachmentsBlob = await generatePdfBlob(apiUrl, updatedAttacmentContent, "attachmentsBlob");
+
+            let coverpageBlob = null;
+            if (coverPageContent.trim() !== "" && allowedFormIDs.includes(formId)) {
+                coverpageBlob = await generatePdfBlob(apiUrl, updatedCoverPageContent, "coverpageBlob");
+            }
+            logger("info", "Generate Pdf - Stage 4");
+
+            let finalMainBlob = mainBlob;
+       if (allowedFormIDs.includes(formId) && !(localeCd && localeCd == 'es_US')) {
+            const keywordThresholds = {
+                "Regina S. Adams": 200,
+                "Sharon J. Martin": 100
+            };
+            for (const [keyword, threshold] of Object.entries(keywordThresholds)) {
+                const titleInfo = await findTextPositionInPDF(mainBlob, keyword);
+                if (titleInfo && titleInfo.y_position <= threshold) {
+                    const keywordUpper = keyword.trim().toUpperCase();
+                    let selector = '';
+                    let childSelector = '';
+                  if (keyword === 'Regina S. Adams') {
+                        selector = '#signature_block';
+                        childSelector = 'div';
+                    } else if (keyword === 'Sharon J. Martin') {
+                        selector = '.division_address';
+                        childSelector = 'div';
+                    } 
+                    const allDivs = tempDiv.querySelectorAll(selector);
+                    for (const div of allDivs) {
+
+                        const children = div.querySelectorAll(childSelector);
+                        let combinedText = '';
+                        for (const child of children) {
+                            combinedText += ' ' + child.textContent.trim().toUpperCase();
+                        }
+
+                        if (combinedText.includes(keywordUpper)) {
+
+                            const pageBreak = document.createElement('div');
+                            pageBreak.className = 'custom-page-break';
+                            pageBreak.style.breakBefore = "page";
+                            pageBreak.style.clear = "both";
+                            div.parentNode.insertBefore(pageBreak, div);
+                            break; // break only this inner loop, not the keyword loop
+                        }
+                    }
+                }
+            }
+
+
+            const finalMainContent = await replaceRelativeImagePaths(tempDiv.innerHTML);
+            finalMainBlob = await generatePdfBlob(apiUrl, finalMainContent, "mainBlob");
+        }
+        
+        // start code LA100s
+            if (formId === 'LA100') {
+                const keywordThresholds = {
+                    "MEMORANDUM OF LAW": 70,
+                    "DECISION": 150
+                };
+
+                for (const [keyword, threshold] of Object.entries(keywordThresholds)) {
+                    const titleInfo = await findTextPositionInPDF(mainBlob, keyword);
+                    if (titleInfo && titleInfo.y_position <= threshold) {
+                        const allTitles = tempDiv.querySelectorAll('.hd_lf_df_ws');
+                        allTitles.forEach(el => {
+                            const text = el.innerText.trim().toUpperCase();
+                            if (text === keyword) {
+                                const pageBreak = document.createElement('div');
+                                pageBreak.className = 'custom-page-break';
+                                pageBreak.style.breakBefore = "page";
+                                pageBreak.style.clear = "both";
+                                el.parentNode.insertBefore(pageBreak, el);
+                            }
+                        });
+                    }
+                }
+
+                const finalMainContent = await replaceRelativeImagePaths(tempDiv.innerHTML);
+                
+                logger("info", "Generate Pdf - Stage 5");
+                logger("info", apiUrl);
+                logger("info", finalMainContent);
+                finalMainBlob = await generatePdfBlob(apiUrl, finalMainContent, "mainBlob");
+            }
+            logger("info", "Generate Pdf - Stage 6");
+
+            let mergedBlob;
+            if (allowedFormIDs.includes(formId) && coverpageBlob) {
+                mergedBlob = await mergePDFs(coverpageBlob, finalMainBlob, attachmentsBlob);
+            } else if (finalMainBlob && attachmentsBlob) {
+                mergedBlob = await mergePDFs(finalMainBlob, attachmentsBlob);
+            }
+
+            if (localeCd && localeCd == 'es_US') {
+                try {
+                    const mergeData = new FormData();
+                    mergeData.append(`files`, mergedBlob);
+                    mergeData.append("localeCd", localeCd);
+
+
+                    const mrgRes = await fetch(tinyurl + '/updatePdfBlob', {
+                        method: 'POST',
+                        body: mergeData
+                    });
+                    if (!mrgRes.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    mergedBlob = await mrgRes.blob();
+
+                }
+                catch (error) {
+                    logger("error", error.message + " " + error.stack);
+                }
+            }
+            logger("info", "Lc 6");
+
+            if (action === "editNotice") {
+                downloadPDF(mergedBlob, "Merged_TinyExportToPdf.pdf");
+            } else if (action === "previewNotice") {
+                await previewPDF(mergedBlob);
+
+                tinymce.get("my-expressjs-tinymce-app").setContent(tempDiv.innerHTML);
+                const updatedContent = tinymce.get("my-expressjs-tinymce-app").getContent();
+                const editorContent = document.createElement("div");
+                editorContent.innerHTML = updatedContent;
+
+                editorContent.querySelectorAll(".pdf-page").forEach(el => {
+                    el.classList.add("dynamic-editor");
+                });
+                editorContent.querySelectorAll("#cover-page, #blnkPg").forEach(el => {
+                    el.style.display = 'none';
+                });
+                editorContent.querySelectorAll('.mceNonEditable').forEach(el => {
+                    el.classList.add('non-edits');
+                });
+                editorContent.querySelectorAll('.custom-page-break').forEach(el => {
+                    el.remove();
+                });
+
+                attachmentIds.forEach(id => {
+                    const el = editorContent.querySelector(`#${id}`);
+                    if (el) {
+                        el.style.display = 'none';
+                    }
+                });
+
+                if (allowedFormIDs.includes(formId)) {
+                    editorContent.querySelectorAll(".flex.SECOND_PGHEADER").forEach(el => {
+                        el.style.display = 'flex';
+                    });
+                    if (coverPageContent) {
+                        const coverPageElement = document.createElement("div");
+                        coverPageElement.innerHTML = coverPageContent;
+                        editorContent.insertBefore(coverPageElement.firstChild, editorContent.firstChild);
+                    }
+                } else if (formId === 'LA100') {
+                    editorContent.querySelectorAll("#pg-header").forEach(el => {
+                        el.style.display = 'flex';
+                    });
+                }
+
+                tinymce.get("my-expressjs-tinymce-app").setContent(editorContent.innerHTML);
+                postPdfGenerate(action);
+            } else {
+                await uploadPDF(mergedBlob, requestParams, auditAction);
+            }
+    } else if (formId != 'LA100' || !allowedFormIDs.includes(formId)) {
+
+        var content = document.getElementById("my-expressjs-tinymce-app").innerHTML;
+        var finalContent = moveFootnotes(content);
+        const updatedContent = await replaceRelativeImagePaths(finalContent);
+
+        fetch(exportPdfUrl, {
+            async: false,
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json', // Adjust for your content type
+            },
+            body: JSON.stringify({
+                html: updatedContent,
+                css: theCSS,
+                "options": {
+                    "page_orientation": "portrait",
+                    "format": "Letter",
+                    "margin_top": "0.25in",
+                    "margin_bottom": "0.25in"
+                }
+            }),
+        }).then(response => response.blob())
+            .then(async blob => {
+
+                if (localeCd && localeCd == 'es_US') {
+                    try {
+                        const mergeData = new FormData();
+                        mergeData.append(`files`, blob);
+                        mergeData.append("localeCd", localeCd);
+    
+    
+                        const mrgRes = await fetch(tinyurl + '/updatePdfBlob', {
+                            method: 'POST',
+                            body: mergeData
+                        });
+                        if (!mrgRes.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        blob = await mrgRes.blob();
+    
+                    }
+                    catch (error) {
+                        logger("error", error.message + " " + error.stack);
+                    }
+                }
+                if (action === 'editNotice') {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Tiny_ExportToPdf.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                } else if (action === 'previewNotice') {
+                    const url = window.URL.createObjectURL(blob);
+                    window.open(url, '_blank');
+
+                    var tmOut = document.getElementById('my-expressjs-tinymce-app').offsetHeight + 1500;
+                    setTimeout(function () {
+                        postPdfGenerate(action);
+                    }, tmOut);
+                } else {
+                    // Handle upload logic
+
+                    var noticeId = requestParams.get('noticeId');
+                    var formData = new FormData();
+                    const buffer = await blob.arrayBuffer(); // Convert Blob to ArrayBuffer
+                    var resultbase64String = arrayBufferToBase64(buffer);
+                    var base64Blob = new Blob([resultbase64String], { type: "text/plain" });
+
+                    formData.append('files', base64Blob, 'file.txt');
+                    formData.append('param', 'internal');
+                    formData.append('noticeId', noticeId);
+
+                    if (auditAction && auditAction === 'directSend') {
+                        formData.append('auditAction', 'directSend');
+
+                        var initialNoticeId = requestParams.get('initialNoticeId');
+                        formData.append('initialNoticeId', initialNoticeId);
+                    }
+
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', tinyurl + '/save-byte-pdf'); // Replace with your server endpoint
+                    xhr.onreadystatechange = function () {
+                        if (xhr.readyState === 4 && xhr.status === 200) {
+                            alert("Completed");
+                        }
+                    };
+                    xhr.send(formData);
+                }
+
+            })
+            .catch(error => {
+                logger("error", 'Error exporting to PDF: '+ error.message + " " + error.stack);
+            });
+    }
+} catch (error) {
+    logger("error", "Error generate PDF: " + error.message + " " + error.stack);
+}
+
+
+}
+
+function getCodeFlow() {
+    var result;
+    $.ajax({
+        url: tinyurl + '/getCodeFlow',
+        type: "GET",
+        async: false,
+    })
+        .done(function (data) {
+            result = data;
+        })
+
+    return result;
+}
+
+function arrayBufferToBase64(buffer) {
+    const uint8Array = new Uint8Array(buffer);
+    const binaryString = uint8Array.reduce((acc, byte) => acc + String.fromCharCode(byte), '');
+    return btoa(binaryString);
+}
+
+async function generatePdfBlob(apiUrl, content, type) {
+    if (type === 'coverpageBlob') {
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    html: content,
+                    css: theCSS,
+                    options: {
+                        page_orientation: "portrait",
+                        format: "Letter",
+                        margin_top: "30px",
+                        margin_bottom: "30px"
+                    }
+                })
+            });
+
+            if (!response.ok) throw new Error("Failed to generate PDF");
+            let blob = await response.blob();
+            const requestParams = new URLSearchParams(window.location.search);
+            const formId = requestParams.get('selectedFormId');
+            let formType;
+            return blob;
+
+        } catch (error) {
+            logger("error", "Error generating PDF blob: " + error.message + " " + error.stack);
+            return null;
+        }
+
+    } else if (type === 'mainBlob') {
+        try {
+            const now = new Date();
+
+            logger("info", "generatePdfBlob : mainBlob - Initiated");
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    html: content,
+                    css: theCSS,
+                    options: {
+                        page_orientation: "portrait",
+                        format: "Letter",
+                        margin_top: "90px",
+                        margin_bottom: "30px"
+
+                    }
+                })
+            });
+
+            if (!response.ok){
+                logger("info", "generatePdfBlob : mainBlob - Errored");
+                const errorData = await response.json().catch(() => ({})); // Attempt to parse error body
+                logger("info", "generatePdfBlob : mainBlob - Error Detail " + `HTTP error! Status: ${response.status}, Message: ${errorData.message || 'Unknown error'}`) ;;
+            } 
+            logger("info", "generatePdfBlob : mainBlob - Completed");
+            let blob = await response.blob();
+            const requestParams = new URLSearchParams(window.location.search);
+            const formId = requestParams.get('selectedFormId');
+            let formType;
+            // // If formId is 'NCHLA305', apply additional modifications
+            if (allowedFormIDs.includes(formId)) {
+                formType = 'NCHLA';
+                blob = await processPDFHeader(blob, formType);
+
+            } else if (formId === "LA100" || formId === "LA150") {
+                formType = 'LA';
+                blob = await processPDFHeader(blob, formType);
+
+            }
+
+            return blob;
+
+        } catch (error) {
+            logger("error", "Error generating PDF blob: " + error.message + " " + error.stack);
+            return null;
+        }
+
+    } else if (type === 'attachmentsBlob') {
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    html: content,
+                    css: theCSS,
+                    options: {
+                        page_orientation: "portrait",
+                        format: "Letter",
+                        margin_top: "0.25in",
+                        margin_bottom: "0.25in"
+                    }
+                })
+            });
+
+            if (!response.ok) throw new Error("Failed to generate PDF");
+            let blob = await response.blob();
+
+            return blob;
+        } catch (error) {
+            logger("error","Error generating PDF blob: " + error.message + " " + error.stack);
+            return null;
+        }
+    }
+}
+
+async function processPDFHeader(blob, type) {
+    let requestParams = new URLSearchParams(window.location.search);
+    let formId = requestParams.get("selectedFormId");
+    try {
+        const { degrees, PDFDocument, rgb, StandardFonts } = PDFLib;
+        const requestParams = new URLSearchParams(window.location.search);
+        var noticeId = requestParams.get('noticeId') ? requestParams.get('noticeId') : '99999';
+        const arrayBuffer = await blob.arrayBuffer();
+        const pdfDoc = await PDFDocument.load(arrayBuffer);
+        const timesRomanFont = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+        const timesRomanBoldFont = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
+        const pages = pdfDoc.getPages();
+        logger("info", "processPDFHeader - 1");
+        // Generate QR Code
+        const qrCodeBase64 = await generateQRCodePDF(noticeId);
+        if (qrCodeBase64) {
+            const base64Data = qrCodeBase64.split(',')[1]; // Remove data URL prefix
+            const qrImageBytes = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+            const qrImage = await pdfDoc.embedPng(qrImageBytes);
+            const startIndex = type === 'NCHLA' ? 1 : (type === 'LA' ? 2 : 0);
+            let pageTitle = type === 'NCHLA' ? `Higher Authority Decision No. ${rtHdDocketNum}` : `Appeal Docket No. ${rtLADocketNum}`;
+
+            // Fetch and embed logo image
+            let logoImage;
+            try {
+                const logoUrl = '/images/nc_cvrheader_logo.JPEG';
+                const logoBytes = await fetch(logoUrl).then(res => res.arrayBuffer());
+                logoImage = await pdfDoc.embedJpg(logoBytes);
+            } catch (imageError) {
+                logger("error", "Error fetching or embedding logo image: "+ imageError);
+                logoImage = null;
+            }
+            logger("info", "processPDFHeader - 2");
+            // Modify specific pages
+            for (let index = 0; index < pages.length; index++) {
+                const page = pages[index];
+                const { width, height } = page.getSize();
+
+                if ((index === 0 && formId === "LA100") || (index === 2 && formId === "LA100")) { // Apply different header for the second page
+                    page.drawImage(logoImage, {
+                        x: 65,
+                        y: height - 80,
+                        width: 60,
+                        height: 60,
+                    });
+
+                    const headerText = [
+                        { text: "North Carolina Department of Commerce", size: 14, y: height - 35 },
+                        { text: "Division of Employment Security", size: 12, y: height - 50 },
+                        { text: "Appeals Section", size: 12, y: height - 65 }
+                    ];
+
+                    headerText.forEach(item => {
+                        const textWidth = timesRomanBoldFont.widthOfTextAtSize(item.text, item.size);
+                        const textX = (width - textWidth) / 2;
+                        page.drawText(item.text, {
+                            x: textX,
+                            y: item.y,
+                            size: item.size,
+                            font: timesRomanBoldFont,
+                            color: rgb(0, 0, 0),
+                        });
+                    });
+
+                    const qrSize = 45;
+                    const qrX = width - 110;
+                    const qrY = height - 70;
+                    const fontSize = 8;
+
+                    // Draw QR Code
+                    page.drawImage(qrImage, {
+                        x: qrX,
+                        y: qrY,
+                        width: qrSize,
+                        height: qrSize,
+                    });
+                    logger("info", "processPDFHeader - 3");
+                    // Calculate text position under QR
+                    const textWidth = timesRomanBoldFont.widthOfTextAtSize(noticeId, fontSize);
+                    const textX = qrX + (qrSize / 2) - (textWidth / 2);
+                    const textY = qrY - 10; // position below the QR
+                    logger("info", "processPDFHeader - 4");
+                    // Draw Notice ID centered below QR
+                    page.drawText(noticeId, {
+                        x: textX,
+                        y: textY,
+                        size: fontSize,
+                        font: timesRomanBoldFont,
+                        color: rgb(0.24, 0.24, 0.24),
+                    });
+
+                } else if (index === 0 && (allowedFormIDs.includes(formId))) { // Apply different header for the second page
+                    const headerText = [
+                        { text: "STATE OF NORTH CAROLINA", size: 12, y: height - 35 },
+                        { text: "BOARD OF REVIEW", size: 12, y: height - 50 }
+                    ];
+
+                    headerText.forEach(item => {
+                        page.drawText(item.text, {
+                            x: 50, // Left align the text
+                            y: item.y,
+                            size: item.size,
+                            font: timesRomanFont,
+                            color: rgb(0, 0, 0),
+                        });
+                    });
+
+                    const qrSize = 45;
+                const qrX = width - qrSize - 50; // Right align the QR code with some padding
+                const qrY = height - 50; // Move it slightly higher (was height - 90)
+                const fontSize = 8;
+
+                // Draw QR Code
+                page.drawImage(qrImage, {
+                    x: qrX,
+                    y: qrY,
+                    width: qrSize,
+                    height: qrSize,
+                });
+
+                // Calculate text position under QR
+                const textWidth = timesRomanBoldFont.widthOfTextAtSize(noticeId, fontSize);
+                const textX = qrX + (qrSize / 2) - (textWidth / 2);
+                const textY = qrY - 10; // position below the QR
+
+                // Draw Notice ID centered below QR
+                page.drawText(noticeId, {
+                    x: textX,
+                    y: textY,
+                    size: fontSize,
+                    font: timesRomanBoldFont,
+                    color: rgb(0.24, 0.24, 0.24),
+                });
+                } else if (index >= startIndex) { // Apply condition dynamically
+                    // Add header text
+                    page.drawText(pageTitle, {
+                        x: 60,
+                        y: height - 30,
+                        size: 12,
+                        font: timesRomanFont,
+                        color: rgb(0.24, 0.24, 0.24),
+                    });
+
+                    // Add page number
+                    let pageNumText
+                    if (formId === 'LA100') {
+                        pageNumText = `Page ${index - 1} of ${pages.length - 2}`;
+                    } else if (allowedFormIDs.includes(formId)) {
+                        pageNumText = `Page ${index + 1} of ${pages.length}`;
+                    }
+                    page.drawText(pageNumText, {
+                        x: 60,
+                        y: height - 45,
+                        size: 12,
+                        font: timesRomanFont,
+                        color: rgb(0.24, 0.24, 0.24),
+                    });
+
+                    const fontSize = 8;
+                    const qrSize = 40;
+
+                    // Position QR code dynamically based on page width
+                    const qrX = width - qrSize - 50; // 50px margin from right
+                    const qrY = height - 50;
+
+                    // Calculate text width to center under QR
+                    const textWidth = timesRomanFont.widthOfTextAtSize(noticeId, fontSize);
+                    const qrCenterX = qrX + qrSize / 2;
+                    const textX = qrCenterX - textWidth / 2;
+
+                    // Draw QR Code
+                    page.drawImage(qrImage, {
+                        x: qrX,
+                        y: qrY,
+                        width: qrSize,
+                        height: qrSize
+                    });
+
+                    // Draw Notice ID under the QR Code
+                    page.drawText(noticeId, {
+                        x: textX,
+                        y: qrY - 10, // Adjust spacing below QR code
+                        size: fontSize,
+                        font: timesRomanFont,
+                        color: rgb(0.24, 0.24, 0.24),
+                    });
+
+                }
+
+            }
+
+        }
+
+        return new Blob([await pdfDoc.save()], { type: "application/pdf" });
+    } catch (error) {
+        logger("error", "Error processing PDF:" + error.message + " " + error.stack);
+        return blob; // Return the original blob in case of failure
+    }
+}
+
+async function mergePDFs(coverpageBlob, mainBlob, attachmentBlob) {
+    let requestParams = new URLSearchParams(window.location.search);
+    var localFormID = sessionStorage.getItem('formID');
+    let formId;
+    if (!localFormID) {
+        formId = requestParams.get("selectedFormId");
+    } else {
+        formId = localFormID;
+    }
+    try {
+        const { PDFDocument } = PDFLib;
+        const mergedPdf = await PDFDocument.create();
+
+        if (coverpageBlob) {
+            const coverPdf = await PDFDocument.load(await coverpageBlob.arrayBuffer());
+            const copiedCoverPages = await mergedPdf.copyPages(coverPdf, coverPdf.getPageIndices());
+            copiedCoverPages.forEach(page => mergedPdf.addPage(page));
+        }
+
+        const mainPdf = await PDFDocument.load(await mainBlob.arrayBuffer());
+        const copiedMainPages = await mergedPdf.copyPages(mainPdf, mainPdf.getPageIndices());
+        copiedMainPages.forEach(page => mergedPdf.addPage(page));
+
+        if (attachmentBlob) {
+            const attachmentPdf = await PDFDocument.load(await attachmentBlob.arrayBuffer());
+            const copiedAttachmentPages = await mergedPdf.copyPages(attachmentPdf, attachmentPdf.getPageIndices());
+            copiedAttachmentPages.forEach(page => mergedPdf.addPage(page));
+        }
+        // return new Blob([await mergedPdf.save()], { type: 'application/pdf' });
+        // Flatten the PDF to improve printer compatibility
+        const pdfBytes = await mergedPdf.save({ useObjectStreams: false });
+        return new Blob([pdfBytes], { type: 'application/pdf' });
+ 
+    } catch (error) {
+        logger("error", "Error merging PDFs: " + error.message + " " + error.stack);
+        return mainBlob; // Return at least the main content PDF in case of failure
+    }
+}
+
+async function generateQRCodePDF(noticeId) {
+    return new Promise((resolve, reject) => {
+        noticeId = noticeId && noticeId != 'undefined' && noticeId > 0 ? noticeId : "99999";
+        $.ajax({
+            url: tinyurl + '/generateQRCode?formId=' + formId + '&qrNumber=' + noticeId,
+            async: true
+        }).done(function (data) {
+            resolve(data);  // Return the Base64 image URL
+        }).fail(function (error) {
+            reject("Error generating QR code: " + error);
+        });
+    });
+}
+
+// previewPD
+async function previewPDF(blob) {
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank'); // Opens the PDF in a new tab for preview
+}
+
+//downloadPDF
+function downloadPDF(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// uploadPDF
+async function uploadPDF(blob, requestParams, auditAction) {
+    try {
+
+        var noticeId = requestParams.get("noticeId") || "99999";
+        var formData = new FormData();
+
+        // Convert Blob to ArrayBuffer
+        const buffer = await blob.arrayBuffer();
+
+        // Convert ArrayBuffer to Base64
+        var resultBase64String = arrayBufferToBase64(buffer);
+        var base64Blob = new Blob([resultBase64String], { type: "text/plain" });
+
+        formData.append("files", base64Blob, "file.txt");
+        formData.append("param", "internal");
+        formData.append("noticeId", noticeId);
+
+        if (auditAction && auditAction === "directSend") {
+            formData.append("auditAction", "directSend");
+
+            var initialNoticeId = requestParams.get("initialNoticeId");
+            formData.append("initialNoticeId", initialNoticeId);
+        }
+
+
+        // Create XMLHttpRequest instance
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", tinyurl + "/save-byte-pdf"); // Replace with your server endpoint
+
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+                if (xhr.status === 200) {
+                    alert("Completed");
+                } else {
+                    logger("error", "Error uploading PDF: " + xhr.statusText);
+                }
+            }
+        };
+
+        // Send FormData
+        xhr.send(formData);
+    } catch (error) {
+        logger("error", "Error in uploadPDF function:" + error.message + " " + error.stack);
+    }
+}
+
+function cancelEditing() {
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var appealSS = requestParams.get('appealSS');
+    var prevScreen = requestParams.get('prevScreen');
+    var cntnId = requestParams.get('cntnId');
+
+    function proceedToClose() {
+        if (prevScreen === 'appealLegalEffect') {
+            let serviveUrl = scubiAppUrl + '/Appeals/AppealLegalEffectTinyMCE.htm?action=closeTinyEditor&appealSS=' + appealSS;
+            window.opener.location.href = serviveUrl;
+        } else if (prevScreen === 'appealNotice') {
+            let serviveUrl = scubiAppUrl + '/Appeals/AppealNoticeTinyMCE.htm?action=closeTinyEditor&appealSS=' + appealSS;
+            window.opener.location.href = serviveUrl;
+        } else if (prevScreen === 'caseReview' || prevScreen === 'caseReviewBoard') {
+            let serviveUrl = scubiAppUrl + '/Appeals/CaseReviewTinyMCE.htm?action=closeTinyEditor&appealSS=' + appealSS + '&prevScreen=' + prevScreen;
+            window.opener.location.href = serviveUrl;
+        }
+        window.close();
+    }
+
+    if (!LAFormIDs.includes(formId) && autosaveEnabled && cntnId) {
+        $.ajax({
+            url: '/updateInUseStatus',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                cntnId: cntnId,
+                inUseInd: null
+            })
+        })
+            .done(function (response) {
+                console.log('IN_USE_IND updated successfully:', response);
+                proceedToClose(); // wait for success
+            })
+            .fail(function (xhr, status, error) {
+                console.error('Failed to update IN_USE_IND:', xhr.responseText);
+                proceedToClose(); // still close on error
+            });
+
+    } else {
+        proceedToClose();
+    }
+}
+
+function onDragStart(event, element) {
+    event.dataTransfer.setData('text/html', element.querySelector('#thr-cnt').innerHTML);
+}
+
+function preSave() {
+    unhideEditor();
+    //$(".edTxtHolder").removeClass("blueText");
+    $('span').css('background-color', '');
+
+    $(".greyTxtHld").removeClass("greyTextBg");
+
+    $(".pdf-page").removeClass('dynamic-editor');
+    $(".mceNonEditable").removeClass('non-edits');
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var reqFormId = requestParams.get('selectedFormId');
+    if (isDynDataForm(reqFormId) && !allowedFormIDs.includes(reqFormId)) {
+        setHLAHeader();
+    }
+    else if (formId == 'LA150') {
+        setHeaderFooterV2(formId);
+    }
+}
+
+
+function postSaves() {
+    hideOnEditor();
+    $(".pdf-page").addClass('dynamic-editor');
+    $(".mceNonEditable").addClass('non-edits');
+
+    $(".thr_rt_header").remove();
+    $(".thr_ft_header").remove();
+}
+
+function updateprePdfPGenerate() {
+    unhideEditor();
+    $(".edTxtHolder").removeClass("blueText");
+    $(".greyTxtHld").removeClass("greyTextBg");
+    $('span').css('background-color', '');
+
+    $(".pdf-page").removeClass('dynamic-editor');
+    $(".mceNonEditable").removeClass('non-edits');
+    $(".paraSlot").removeClass('paraPlcHldrTxt');
+
+    $('.paraSlot').each(function () {
+        if (!$(this).hasClass('paraEdited')
+            && ($(this).html().trim() == '<br data-mce-bogus="1">' || $(this).html().trim() === ''
+                || $(this).html().trim() === "&nbsp;")) {
+            $(this).html('');
+            $(this).remove();
+        }
+    });
+    const requestParams = (new URL(document.location)).searchParams;
+
+    var hdNoticeId = requestParams.get('noticeId');
+    hdNoticeId = hdNoticeId && hdNoticeId != 'undefined' && hdNoticeId > 0 ? hdNoticeId : "99999";
+
+    $(".rtHdNoticeId").html(hdNoticeId);
+    $('.covernoticeId').html(hdNoticeId);
+    $('body').removeClass('html-container');
+    $('.toolBox').remove();
+    $('#tbShowHide').remove();
+
+}
+function prePdfGenerate() {
+    unhideEditor();
+    $(".edTxtHolder").removeClass("blueText");
+    $(".greyTxtHld").removeClass("greyTextBg");
+    $('span').css('background-color', '');
+
+    $(".pdf-page").removeClass('dynamic-editor');
+    $(".mceNonEditable").removeClass('non-edits');
+    $(".paraSlot").removeClass('paraPlcHldrTxt');
+
+    $('.paraSlot').each(function () {
+        if (!$(this).hasClass('paraEdited')
+            && ($(this).html().trim() == '<br data-mce-bogus="1">' || $(this).html() === ''
+                || $(this).html().trim() === "&nbsp;")) {
+            $(this).html('');
+            $(this).remove();
+        }
+    });
+    const requestParams = (new URL(document.location)).searchParams;
+    var reqFormId = requestParams.get('selectedFormId');
+    if (isDynDataForm(reqFormId) && !allowedFormIDs.includes(reqFormId)) {
+        setHLAHeader();
+    }
+    else if (formId == 'LA150') {
+        setHeaderFooterV2(formId);
+    }
+    $('body').removeClass('html-container');
+    $('.toolBox').remove();
+    $('#tbShowHide').remove();
+}
+
+function prePreviewPdf() {
+
+    toggleVisualBlocks("prePDF");
+    resetZoom();
+    unhideEditor();
+    $(".edTxtHolder").removeClass("blueText");
+    $('span').css('background-color', '');
+
+    $(".greyTxtHld").removeClass("greyTextBg");
+    $(".pdf-page").removeClass('dynamic-editor');
+    $(".thr_rt_header").remove();
+    $(".thr_ft_header").remove();
+    $(".mceNonEditable").removeClass('non-edits');
+    $(".paraSlot").removeClass('paraPlcHldrTxt');
+
+    $('.paraSlot').each(function () {
+        if (!$(this).hasClass('paraEdited') && ($(this).html().trim() == '<br data-mce-bogus="1">' || $(this).html() === ''
+            || $(this).html().trim() === "&nbsp;")) {
+            $(this).html('');
+            $(this).hide();
+        }
+    });
+    const requestParams = (new URL(document.location)).searchParams;
+    var reqFormId = requestParams.get('selectedFormId');
+
+    if (isDynDataForm(reqFormId) && !allowedFormIDs.includes(reqFormId)) {
+        setHLAHeader();
+    }
+    else if (formId == 'LA150') {
+        setHeaderFooterV2(formId);
+    }
+
+}
+
+function postPdfGenerate(action) {
+    toggleVisualBlocks("postPDF");
+    hideOnEditor();
+    applyZoom();
+    // Hide the spinner and re-enable buttons here
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('spinner-overlay').style.display = 'none';
+    document.getElementById(action).disabled = false;
+
+    $(".pdf-page").addClass('dynamic-editor');
+    $(".mceNonEditable").addClass('non-edits');
+    $(".paraSlot").addClass('paraPlcHldrTxt');
+    $(".paraSlot").show();
+
+    $(".edTxtHolder").addClass("blueText");
+    $('span').css('background-color', '');
+
+    $(".greyTxtHld").addClass("greyTextBg");
+
+    $(".thr_rt_header").remove();
+    $(".thr_ft_header").remove();
+}
+
+async function setInitialNoticeData(initialNoticeId, noticeId) {
+    noticeId = noticeId && noticeId != 'undefined' && noticeId > 0 ? noticeId : "99999";
+
+    $.ajax({
+        url: tinyurl + '/getInitialNoticeData?initialNoticeId=' + initialNoticeId,
+        type: "GET",
+        async: false,
+        dataType: "json",
+
+    })
+        .done(function (data) {
+            const requestParams = (new URL(document.location)).searchParams;
+            var cntnId = requestParams.get('cntnId');
+            
+            //Preload runtime header detaila
+            rtHdDocketNum = getData(data, 'appealInfo.boardOfReviewDocketNumber');
+            rtLADocketNum = getData(data, 'appealInfo.appealDocketNumber');
+            rtHdNoticeId = noticeId;
+
+            if (typeof setDrggables === "function") {
+                setDrggables(data, noticeId);
+            }
+            if (!(cntnId && cntnId != 'undefined' && cntnId > 0)) {
+                setNoticeData(data, noticeId);
+            }
+        });
+
+}
+
+async function setNoticeDataOnSend(noticeId) {
+    noticeId = noticeId && noticeId != 'undefined' && noticeId > 0 ? noticeId : "99999";
+
+    $.ajax({
+        url: tinyurl + '/getJsonData?noticeId=' + noticeId,
+        type: "GET",
+        async: false,
+        dataType: "json",
+
+    })
+        .done(function (data) {
+
+            const requestParams = (new URL(document.location)).searchParams;
+            var auditAction = requestParams.get('auditAction');
+            var mailDt = requestParams.get('mailDt');
+            if (auditAction == "batch150A") {
+                data.parentNoticeVO.mailDt = mailDt;
+            }
+            //Preload runtime header detaila
+            rtHdDocketNum = getData(data, 'docketNumber');
+            rtLADocketNum = getData(data, 'appealInfo.appealDocketNumber');
+            sendToPartyId = data.sendTo && data.sendTo[0] ? getData(data.sendTo[0], 'sentId') : null;
+            rtHdNoticeId = noticeId;
+
+            if (typeof setDrggables === "function") {
+                setDrggables(data, noticeId);
+            }
+            setNoticeData(data, noticeId);
+        });
+}
+
+async function updateNoticeDataOnSend(noticeId) {
+    noticeId = noticeId && noticeId != 'undefined' && noticeId > 0 ? noticeId : "99999";
+
+    $.ajax({
+        url: tinyurl + '/getJsonData?noticeId=' + noticeId,
+        type: "GET",
+        async: false,
+        dataType: "json",
+
+    })
+        .done(function (data) {
+            sendToPartyId = getData(data, 'sendToPrtyId');
+             rtHdDocketNum = getData(data, 'docketNumber');
+              rtLADocketNum = getData(data, 'docketNumber');
+            updateNoticeData(data, noticeId);
+
+            const requestParams = (new URL(document.location)).searchParams;
+            var localeCd = requestParams.get('localeCd');
+            if (!(localeCd && localeCd == "es_US"))
+                reloadAccebilityNotice();
+        });
+
+}
+
+function reloadAccebilityNotice() {
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var localeCd = requestParams.get('localeCd');
+    let attchIds = ["accessibilityNotice"];
+    $.ajax({
+        url: tinyurl + '/loadAttchFromDB',
+        type: 'POST',
+        async: false,
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        data: JSON.stringify({ "attchIds": attchIds, "sendToPartyId": sendToPartyId })
+    }).done(function (data) {
+        if (data) {
+            data.forEach(element => {
+                if (element[0] != "accessibilityNotice")
+                    $('#' + element[0]).html(localeCd && localeCd == "es_US" ? element[2] : element[1]);
+            });
+        }
+    })
+}
+
+function downloadDoc(guid) {
+
+    $.ajax({
+        url: 'http://localhost:8181/noticeGeneration/downloadAdhocDoc/' + guid,
+        type: "GET",
+        async: false,
+        dataType: "json",
+
+    })
+        .done(function (data) {
+            const blob = this.dataURItoBlob(data);
+            const url = URL.createObjectURL(blob);
+
+            // to open the PDF in a new window
+            window.open(url, '_blank');
+        });
+}
+
+
+async function saveLocaleVersion() {
+    locale = 'es_US';
+    var content = tinymce.get("my-expressjs-tinymce-app").getContent();
+    if (!content) {
+        content = $("#my-expressjs-tinymce-app").html()
+    }
+    const result = window.btoa(encodeURIComponent(content).replace(/%([0-9A-F]{2})/g,
+        function toSolidBytes(match, p1) {
+            return String.fromCharCode('0x' + p1);
+        }));;
+    const blob = new Blob([result]);
+    const slice = blob.slice(0, 100, { type: "application/octet-stream" });
+
+
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var appealSS = requestParams.get('appealSS');
+    var noticeId = requestParams.get('noticeId');
+    var prevScreen = requestParams.get('prevScreen');
+    var partyId = requestParams.get('partyId');
+    var engCntnId = requestParams.get('engCntnId');
+
+    let formData1 = new FormData();
+    formData1.append("files", blob);
+    formData1.append("appealSS", appealSS);
+    formData1.append("prevScreen", prevScreen);
+    formData1.append("noticeId", noticeId);
+    formData1.append("partyId", partyId);
+    formData1.append("formId", formId);
+    formData1.append("engCntnId", engCntnId);
+    formData1.append("locale", locale);
+
+    $.ajax({
+        url: tinyurl + '/saveLocaleCntnData',
+        type: 'POST',
+        data: formData1,
+        async: false,
+        processData: false,
+        contentType: false
+    });
+
+}
+
+function hasDirectChildOfTypes(div, types) {
+
+    var hasChildOrisType = false;
+    const childrenArray = Array.from(div.children);
+    const typeSet = new Set(types.map(type => type.toUpperCase()));
+    if (childrenArray.some(child => typeSet.has(child.tagName))
+        || div.id == 'bor_sign' || div.id == 'appealsSign' || div.id == 'STD' || div.id == 'STD2' || window.getComputedStyle(div).display == 'flex') {
+        hasChildOrisType = true;
+    }
+
+    return hasChildOrisType;
+}
+
+function setHeaderFooterV2() {
+
+    $(".thr_rt_header").remove();
+    $(".thr_ft_header").remove();
+
+    $(".custom_Valued").removeAttr("value");
+    $(".custom_Valued").removeClass("custom_Valued");
+
+
+    const types = ['span', 'i', 'b', 'u', 'br']; // Tags to check for
+    var pages = document.getElementsByClassName("page-content");
+    var level = 5;
+
+    var actualHeight = 920;
+
+    if (formId == 'LA150') {
+        level = 8;
+        actualHeight = 950;
+    }
+    var selectedPgNum = 2;
+    var crPg = 2;
+
+    var selectedPg = pages[selectedPgNum];
+    var totalHeight = 0;
+
+    var pdBtm, isPdBtmAvl;
+    var tstHt = [], tstEmenent = [], txtI = 0;
+    function iterateElements(element, slctdLevel, index) {
+
+        totalHeight += element.getBoundingClientRect().height;
+        tstHt.push(element.getBoundingClientRect().height);
+        tstEmenent.push(element);
+        txtI++;
+
+        if (totalHeight > actualHeight) {
+
+            if (element.children && slctdLevel <= level
+                && ((element.children && element.children.length > 0) && !hasDirectChildOfTypes(element, types))) {
+                totalHeight -= element.getBoundingClientRect().height;
+                tstHt = tstHt.splice(-1, 1); tstEmenent = tstEmenent.splice(-1, 1);
+
+                if (parseFloat(window.getComputedStyle(element).paddingBottom) > 0) {
+                    pdBtm = parseFloat(window.getComputedStyle(element).paddingBottom);
+                    isPdBtmAvl = true;
+                }
+
+                if (index == element.children.length - 1 && isPdBtmAvl) {
+                    totalHeight += pdBtm;
+                    isPdBtmAvl = false;
+                }
+
+                Array.from(element.children).forEach((childLv, indexLv) => {
+                    iterateElements(childLv, slctdLevel + 1, indexLv);
+                });
+            }
+            else {
+                var letMrgn = element.getBoundingClientRect().left - document.getElementById('my-expressjs-tinymce-app').getBoundingClientRect().left - 70;
+                var ftTopHeight = actualHeight - (totalHeight - element.getBoundingClientRect().height) - 15;
+
+                tstHt = [];
+                tstEmenent = [];
+                totalHeight = element.getBoundingClientRect().height + 110;
+
+                var hdElement1;
+
+                if (element.tagName.toString().toUpperCase() == 'LI') {
+                    hdElement1 = document.createElement('li');
+                    hdElement1.setAttribute("class", "thr_rt_header");
+                    hdElement1.classList.add("list_none");
+                }
+                else {
+                    hdElement1 = document.createElement('div');
+                    hdElement1.setAttribute("class", "thr_rt_header");
+                }
+
+                hdElement1.classList.add("add-pg-brk");
+                hdElement1.style.marginLeft = "-" + letMrgn + "px";
+                hdElement1.style.width = "504pt";
+
+                hdElement1.innerHTML = `<div class="flex" style="height: 80pt; width:100%; font-size: 12pt; text-align: left; ">
+                <div style="width:86%"><br/>
+                    Appeals Docket No. ${rtLADocketNum}
+                    <br/>
+                Page ${crPg} of <span id="MD" class="rtTotalPages"></span> </div>
+                <div style="width:14%" align="center">
+                    <div class="qrCode"  align="center"></div>
+                    <div class="rtHdNoticeId">${rtHdNoticeId}</div>
+                </div>
+            </div>`;
+
+                var ftElement = document.createElement('div');
+                ftElement.setAttribute("class", "thr_ft_header");
+
+
+                var footer = crPg > 1 ? getFooter(formId, crPg, 2) : getFooter(formId, crPg, 1);
+                ftElement.innerHTML = footer;
+                ftElement.style.marginTop = ftTopHeight + 'px';
+
+                element.parentNode.insertBefore(hdElement1, element);
+                if (element.tagName.toString().toUpperCase() == 'LI') {
+                    var parentList = element.parentNode.getElementsByTagName('li');
+                    const currentIndex = Array.from(parentList).indexOf(element) - element.parentNode.getElementsByClassName("custom_Valued").length;
+                    element.setAttribute("value", currentIndex);
+                    element.classList.add("custom_Valued");
+
+                }
+
+                crPg += 1;
+                isRtHdAdded = true;
+
+                return 0;
+            }
+
+        }
+
+    }
+
+    Array.from(selectedPg.children).forEach((child, index) => {
+        iterateElements(child, 0, index);
+    });;
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var hdNoticeId = requestParams.get('noticeId');
+    hdNoticeId = hdNoticeId && hdNoticeId != 'undefined' && hdNoticeId > 0 ? hdNoticeId : "99999";
+    var ftLtTopHeight = actualHeight - (totalHeight);
+
+    $(".rtHdNoticeId").html(hdNoticeId);
+    $(".rtHdNoticeId").addClass("noticeFont");
+    generateQRCode(hdNoticeId);
+    $(".rtTotalPages").html(crPg - 1);
+
+
+}
+
+
+function setHLAHeader() {
+
+    $(".thr_rt_header").remove();
+    $(".thr_ft_header").remove();
+
+    $(".custom_Valued").removeAttr("value");
+    $(".custom_Valued").removeClass("custom_Valued");
+
+    const types = ['span', 'i', 'b', 'u', 'br', 'strong', 'em', 'colgroup']; // Tags to check for
+    var hlaPages = document.getElementsByClassName("page-content");
+    var lvl = 5;
+
+    var actualHt = 930;
+
+    var selectedHlaPgNum = 1;
+    var crtPg = 2;
+
+    var selectedHLAPg = hlaPages[selectedHlaPgNum];
+    var ttlHeight = 0;
+
+    var pdBtm, isPdBtmAvl;
+    var tstHt = [], tstEmenent = [], txtI = 0;
+    function iterateHLAElements(element, slctdLevel, index) {
+
+        if (element.tagname != 'colgroup') {
+            ttlHeight += element.getBoundingClientRect().height;
+        }
+        tstHt.push(element.getBoundingClientRect().height);
+        tstEmenent.push(element);
+        txtI++;
+
+        if (ttlHeight > actualHt) {
+
+            if (element.children && slctdLevel <= lvl
+                && ((element.children && element.children.length > 0) && !hasDirectChildOfTypes(element, types))) {
+                ttlHeight -= element.getBoundingClientRect().height;
+
+                if (parseFloat(window.getComputedStyle(element).paddingBottom) > 0) {
+                    pdBtm = parseFloat(window.getComputedStyle(element).paddingBottom);
+                    isPdBtmAvl = true;
+                }
+
+                if (index == element.children.length - 1 && isPdBtmAvl) {
+                    ttlHeight += pdBtm;
+                    isPdBtmAvl = false;
+                }
+
+                Array.from(element.children).forEach((childLv, indexLv) => {
+                    iterateHLAElements(childLv, slctdLevel + 1, indexLv);
+                });
+            }
+            else {
+
+                tstHt = [];
+                tstEmenent = [];
+                ttlHeight = element.getBoundingClientRect().height + 80;
+
+                var hdHLAElement = document.createElement('div');
+
+                if (element.tagName.toString().toUpperCase() == 'LI') {
+                    hdHLAElement = document.createElement('li');
+                    hdHLAElement.setAttribute("id", "thr_rt_header" + crtPg);
+                    hdHLAElement.setAttribute("class", "thr_rt_header");
+                    hdHLAElement.classList.add("list_none");
+                }
+                else {
+                    hdHLAElement = document.createElement('div');
+                    hdHLAElement.setAttribute("id", "thr_rt_header" + crtPg);
+                    hdHLAElement.setAttribute("class", "thr_rt_header");
+                }
+
+                hdHLAElement.classList.add("add-pg-brk");
+                hdHLAElement.style.width = "504pt";
+
+                hdHLAElement.innerHTML = `<div class="flex" style="height: 80pt; width:100%; font-size: 12pt; text-align: left; ">
+                                                <div style="width:86%"><br/>
+                                                    Higher Authority Decision No. ${rtHdDocketNum}
+                                                    <br/>
+                                                Page ${crtPg} of <span id="MD" class="rtTotalPages"></span> </div>
+                                                <div style="width:14%" align="center">
+                                                    <div class="qrCode"  align="center"></div>
+                                                    <div class="rtHdNoticeId">${rtHdNoticeId}</div>
+                                                </div>
+                                            </div>`;
+                element.parentNode.insertBefore(hdHLAElement, element);
+                if (element.tagName.toString().toUpperCase() == 'LI') {
+                    var parentList = element.parentNode.getElementsByTagName('li');
+                    const currentIndex = Array.from(parentList).indexOf(element) - element.parentNode.getElementsByClassName("custom_Valued").length;
+                    element.setAttribute("value", currentIndex);
+                    element.classList.add("custom_Valued");
+
+                }
+                var elementLft = document.getElementById("thr_rt_header" + crtPg).getBoundingClientRect().left - (document.getElementById('my-expressjs-tinymce-app').getBoundingClientRect().left + 70);
+
+                if (elementLft > 0) {
+                    document.getElementById("thr_rt_header" + crtPg).style.marginLeft = "-" + elementLft + "px";
+                }
+
+                var ftElement = document.createElement('div');
+                ftElement.setAttribute("class", "thr_ft_header");
+
+                crtPg += 1;
+                isRtHdAdded = true;
+
+                return 0;
+            }
+
+        }
+
+    }
+
+    Array.from(selectedHLAPg.children).forEach((child, index) => {
+        iterateHLAElements(child, 0, index);
+    });;
+
+    const requestParams = (new URL(document.location)).searchParams;
+    var hdNoticeId = requestParams.get('noticeId');
+    hdNoticeId = hdNoticeId && hdNoticeId != 'undefined' && hdNoticeId > 0 ? hdNoticeId : "99999";
+
+    $(".rtHdNoticeId").html(hdNoticeId);
+    $(".rtHdNoticeId").addClass("noticeFont");
+    $(".rtTotalPages").html(crtPg - 1);
+    generateQRCode(hdNoticeId);
+
+}
+
+
+function toolBoxSH() {
+    $(".toolBox").toggle();
+
+    if ($(".toolBox").is(":visible")) {
+        $("#tbShowHide").html("&#11166;");
+    }
+    else {
+        $("#tbShowHide").html("&#11164;");
+    }
+
+}
+
+
+function defaultZoomIn() {
+    scale += 0.2; // Increase scale by 0.1
+    document.getElementById("my-expressjs-tinymce-app").style.transform = `scale(${scale})`; // Apply scale
+
+}
+
+
+function zoomIn() {
+    scale += 0.1; // Increase scale by 0.1
+    document.getElementById("my-expressjs-tinymce-app").style.transform = `scale(${scale})`; // Apply scale
+
+}
+
+
+function zoomOut() {
+    scale = Math.max(scale - 0.1, 1); // Decrease scale but not below 1
+    document.getElementById("my-expressjs-tinymce-app").style.transform = `scale(${scale})`; // Apply scale
+}
+
+function resetZoom() {
+    applyScale = scale;
+    scale = 1; // Reset scale to 1
+    document.getElementById("my-expressjs-tinymce-app").style.transform = `scale(${scale})`; // Apply scale
+}
+
+function applyZoom() {
+    scale = applyScale;
+    document.getElementById("my-expressjs-tinymce-app").style.transform = `scale(${scale})`; // Apply scale
+}
+
+let wasVisualBlocksActive = false
+function toggleVisualBlocks(type) {
+    const editor = window.mytinyeditor;
+    if (!editor) {
+        console.warn("Editor is not initialized.");
+        return;
+    }
+    const body = editor.getBody();
+    if (type === "prePDF") {
+        // If visual blocks are ON, turn them OFF
+        if (body.classList.contains('mce-visualblocks')) {
+            editor.execCommand('mceVisualBlocks');
+            wasVisualBlocksActive = true;
+        } else {
+            wasVisualBlocksActive = false;
+        }
+
+    } else if (type === "postPDF" && wasVisualBlocksActive) {
+        // If visual blocks are OFF, turn them ON
+        if (!body.classList.contains('mce-visualblocks')) {
+            editor.execCommand('mceVisualBlocks');
+        }
+    } else {
+        console.warn("Unknown type passed to toggleVisualBlocks:", type);
+    }
+}
+
+function exportToPDF(content) {
+    prePreviewPdf();
+    const apiUrl = 'https://exportpdf.converter.tiny.cloud/v1/convert'; // replace with your PDF export API URL
+
+    fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            html: content,
+            css: theCSS,
+        }),
+    })
+        .then(response => response.blob())
+        .then(blob => {
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Tiny_ExportToPdf.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        })
+        .catch(error => {
+            logger("error", 'Error exporting to PDF:' + error.messsage + " " + error.stack);
+        });
+}
+
+function replaceRelativeImagePaths(htmlContent) {
+    try{
+        var absoluteUrl = getAbsouluteURL();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlContent, 'text/html');
+        const images = doc.querySelectorAll('img');
+    
+        images.forEach(img => {
+    
+            if (isValidUrl(img.src)) {
+                const originalUrl = absoluteUrl + img.src; // Replace with your base URL
+                const correctedUrl = originalUrl.replace(/^(https?:\/\/.*?)(\/images)/, `${absoluteUrl}$2`);
+    
+                //  const correctedUrl = originalUrl.replace(/(https:\/\/doc-editor-ps\.eschq\.esc\.state\.nc\.us:8443).*?(\/images)/, '$1$2');
+                img.src = correctedUrl;
+            }
+        });
+        return doc.documentElement.outerHTML;
+
+    }
+    catch (error) {
+        logger("error",  error.messsage + " " + error.stack);
+    }
+
+}
+
+
+
+function replaceUrl(inputString, correctUrl) {
+    // Regular expression to match any URL pattern
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+
+    // Replace the matched URLs with the correct URL
+    return inputString.replace(urlRegex, correctUrl);
+}
+
+function isValidUrl(imgSrc) {
+    try {
+        // Try to construct a URL object from the src
+        const url = new URL(imgSrc);
+        // Check if it uses HTTP or HTTPS protocol
+        return url.protocol === "http:" || url.protocol === "https:";
+    } catch (error) {
+        // If URL constructor throws an error, it's not a valid URL
+        return false;
+    }
+}
+
+function getAbsouluteURL() {
+
+    var result;
+    $.ajax({
+        url: tinyurl + '/getAbsouluteURL',
+        type: "GET",
+        async: false,
+    })
+        .done(function (data) {
+            result = data;
+        })
+    return result;
+}
+
+function getTinyExportPdfUrl() {
+
+    var result;
+    $.ajax({
+        url: tinyurl + '/getTinyExportPdfUrl',
+        type: "GET",
+        async: false,
+    })
+        .done(function (data) {
+            result = data;
+        })
+    return result;
+
+}
+
+function base64ToBlob(base64, mimeType) {
+    const binary = atob(base64); // Decode base64 string
+    const length = binary.length;
+    const bytes = new Uint8Array(length);
+    for (let i = 0; i < length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mimeType }); // Create Blob from binary data
+}
+
+function arrayBufferToBase64(buffer) {
+    // Convert ArrayBuffer to a Uint8Array
+    const uint8Array = new Uint8Array(buffer);
+
+    // Convert the Uint8Array to a binary string
+    const binaryString = uint8Array.reduce((acc, byte) => acc + String.fromCharCode(byte), '');
+
+    // Encode the binary string to Base64
+    return btoa(binaryString);
+}
+
+function processTranslation() {
+
+try {
+    logger("info", "Process Translation - INITIATED");
+    logger("info", "Process Translation - Stage 1");
+    const staticMap = new Map();
+    if(trnsDicCdSuffix == 'DMS' || trnsDicCdSuffix=='RMD' || trnsDicCdSuffix=='DECS' || trnsDicCdSuffix == 'LA150'){
+        staticMap.set("CMN-HlaPetTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-HlaPetTyp-001']").html());
+        staticMap.set("CMN-HlaResTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-HlaResTyp-001']").html());
+    }
+    if(trnsDicCdSuffix == 'LA220'){
+        staticMap.set("CMN-HlaPetTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-HlaPetTyp-001']").html());
+        staticMap.set("CMN-HlaResTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-HlaResTyp-001']").html());
+        
+        document.querySelectorAll('[data-json-key^="CMN-LA220-MethodCd"]').forEach(function (stEl, index){
+            staticMap.set(stEl.getAttribute("data-json-key"), stEl.innerHTML);
+        });
+        
+        document.querySelectorAll('[data-json-key^="CMN-LA200-prtCd"]').forEach(function (stEl, index){
+            staticMap.set(stEl.getAttribute("data-json-key"), stEl.innerHTML);
+        })
+    }
+    if(trnsDicCdSuffix == 'NCLLA270'){
+        staticMap.set("CMN-HlaPetTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-HlaPetTyp-001']").html());
+        staticMap.set("CMN-HlaResTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-HlaResTyp-001']").html());
+        
+    }
+    if(trnsDicCdSuffix == 'LA100'){
+        staticMap.set("LA100-HD-IST", $("#my-expressjs-tinymce-app [data-json-key='LA100-HD-IST']").html());
+        staticMap.set("LA100-HD-FFT", $("#my-expressjs-tinymce-app [data-json-key='LA100-HD-FFT']").html());
+        staticMap.set("LA100-HD-MDL", $("#my-expressjs-tinymce-app [data-json-key='LA100-HD-MDL']").html());
+        staticMap.set("LA100-HD-RSN", $("#my-expressjs-tinymce-app [data-json-key='LA100-HD-RSN']").html());
+        staticMap.set("LA100-HD-DCN", $("#my-expressjs-tinymce-app [data-json-key='LA100-HD-DCN']").html());
+
+        staticMap.set("CMN-jdcPetTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-jdcPetTyp-001']").html());
+        staticMap.set("CMN-jdcResTyp-001", $("#my-expressjs-tinymce-app [data-json-key='CMN-jdcResTyp-001']").html());
+    }
+    
+    const engJSONmap = new Map();
+    const modifiedElements = new Map();
+    var modifiedElementIds = "";
+
+    logger("info", "Process Translation - Stage 2");
+    // Unload non-edited dictionary blocks from pdf html section before sending to AI Translation
+    $("#my-expressjs-tinymce-app  [data-element-code]").each(
+        function (index, element) {
+            if (!element.classList.contains("elmnt_modified")
+                && element.getElementsByClassName("elmnt_modified").length == 0) {
+
+                element.querySelectorAll('[data-json-key]').forEach(function (engJsonElement, index) {
+                    engJSONmap.set(engJsonElement.getAttribute('data-json-key'), engJsonElement.innerHTML);
+                });
+                element.innerHTML = "";
+            }
+            else {
+                element.removeAttribute("translate");
+                modifiedElements.set(element.getAttribute('data-element-code'), element);
+                modifiedElementIds += modifiedElementIds != "" ? ", '" + element.getAttribute('data-element-code') + "'" : "'" + element.getAttribute('data-element-code') + "'";
+            }
+        });
+
+    if(modifiedElements.size > 0)
+        loadDBDetailsByIds(modifiedElementIds, modifiedElements, engJSONmap);
+
+    logger("info", "Process Translation - Stage 3");
+    // Unload Attachments, to have Minimal laod for AI Translation request. As well to utlize Spanish version from DB
+    if ($("#accessibilityNotice") && $("#accessibilityNotice").html() && $("#accessibilityNotice").html() != '') {
+        isAccNtcReq = true;
+        $("#accessibilityNotice").html("");
+    }
+    if ($("#nc572EpampletLetter") && $("#nc572EpampletLetter").html() && $("#nc572EpampletLetter").html() != '') {
+        is572ELetterReq = true;
+        $("#nc572EpampletLetter").html("");
+
+    }
+    if ($("#ncDes569ELetter") && $("#ncDes569ELetter").html() && $("#ncDes569ELetter").html() != '') {
+        is569ELetterReq = true;
+        $("#ncDes569ELetter").html("");
+
+    }
+
+    //Encode content (to base64) before sending to translate
+    var content = document.getElementById("my-expressjs-tinymce-app").innerHTML
+    .replaceAll("Higher Authority Decision No.", "<span id=\"MD\">Higher Authority Decision No.</span>");
+    
+    var base64html = window.btoa(encodeURIComponent(content).replace(/%([0-9A-F]{2})/g,
+        function toSolidBytes(match, p1) {
+            return String.fromCharCode('0x' + p1);
+        }));
+
+        logger("info", "Process Translation - Stage 4 : Translate-HTML Initiated");
+        // Translate the encoded Html
+    $.ajax({
+        url: aiTrasnServiceUrl + "/translate-html",
+        method: 'POST',
+        async: false,
+        timeout: 30000, 
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        dataType: 'json',
+        contentType: "application/json",
+        data: JSON.stringify({
+            "fromLocale": "en_US",
+            "toLocale": "es_US",
+            "html": base64html
+        }),
+        success: function (response) {
+            document.getElementById("my-expressjs-tinymce-app").innerHTML = response.translatedCntn;
+
+        },
+        error: function (xhr, status, error) {
+            if (status === 'timeout') {
+                logger("error", "translate-html timeout")
+              } else {
+                logger("error", "translate-html errored")
+
+              }
+        }
+    });
+
+    logger("info", "Process Translation - Stage 5 : Translate-HTML Completed");
+
+    // Load spanish data of the current template from DB in a reference container "#spHtmlUnitsHolder"
+    loadSPDBDetails();
+
+    logger("info", "Process Translation - Stage 6");
+    // Load non-edited pdf Html section with spanish version from reference container
+    $("#my-expressjs-tinymce-app [data-element-code]").each(function (index, element) {
+        if (element.hasAttribute("translate") && element.getAttribute("translate") == "no") {
+            element.innerHTML = $("#spHtmlUnitsHolder >  [data-element-code='" + element.getAttribute('data-element-code') + "']").html();
+            element.querySelectorAll('[data-json-key]').forEach((jsonElement, index) => {
+                let actValue = engJSONmap.get(jsonElement.getAttribute('data-json-key'));
+
+                // If json element is a date of format MMMM DD, YY 
+                // (ie., Janauary 17, 2025), then repalce spanish month
+                if (actValue && actValue != '' && actValue.split(" ").length >= 3 && jsonElement.classList.contains("DFT_MEB")
+                && spa_months.has(actValue.split(" ")[0])) {
+                    if( engJSONmap.has(jsonElement.getAttribute('data-json-key'))
+                        && engJSONmap.get(jsonElement.getAttribute('data-json-key')).trim() != "")
+                        loadUnEditedTextField(jsonElement, engJSONmap);
+                    // var spMonth = spa_months.get(actValue.split(" ")[0].trim());
+                    // jsonElement.innerHTML = actValue.replace(actValue.split(" ")[0].trim(), spMonth)
+                }
+                // If json element is a date of format DD(th/st) Day of MMMM, YYYY
+                // (ie., 18th Day of April, 2024), then repalce spanish as " 18 de Abril, 2024"
+                else if (actValue && actValue != '' && actValue.split(" ").length >= 3 && jsonElement.classList.contains("DFT_CDO")) {
+                    var commaSplited = actValue.split(",");
+                    var dayMonth = commaSplited[0].split(" ")[0].trim().replace("th", "").replace("st", "").replace("rd", "").replace("nd", "");
+
+                    var spFormat = `${dayMonth} de ${spa_months.get(commaSplited[0].split(" ")[3].trim())}`;
+                    jsonElement.innerHTML = spFormat + " de " + commaSplited[1].trim();
+                }
+                else if (jsonElement.classList.contains("TXT_FLD")) {
+                    if( engJSONmap.has(jsonElement.getAttribute('data-json-key'))
+                        && engJSONmap.get(jsonElement.getAttribute('data-json-key')).trim() != "")
+                        loadUnEditedTextField(jsonElement, engJSONmap);
+                }
+                else {
+                    actValue = actValue ? actValue : "";
+                    let spData = actValue && actValue != "" ? spanishJsonMap.get(actValue.trim()) : "";
+                    jsonElement.innerHTML = spData && spData != "" ? actValue.replace(actValue.trim(), spData) : actValue;
+
+                }
+            })
+        }
+    });
+
+    for (let [key, value] of staticMap) {
+        value = value ? value : "";
+
+        let spData = value && value != "" ? spanishJsonMap.get(value.trim()) : "";
+        $("#my-expressjs-tinymce-app [data-json-key='"+key+"']").first().html(spData && spData != "" ? value.replace(value.trim(), spData) : value);
+    }
+
+    //Load back spanish attachments
+    const requestParams = (new URL(document.location)).searchParams;
+    var localeCd = requestParams.get('localeCd');
+    
+    logger("info", "Process Translation - Stage 7");
+    loadAttachments(localeCd);
+
+    logger("info", "Process Translation - COMPLETED");  
+}
+catch (error){
+	logger("error", error.message + " " + error.stack);
+}
+}
+
+
+function logger(msgTyp, message) {
+    $.ajax({
+        url: tinyurl + '/log-msg',
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        data: JSON.stringify({ "msgTyp": msgTyp, "message": message }),
+        async: false,
+        processData: false
+    });
+}
+
+function loadAttachments(localeCd) {
+
+    $("#accessibilityNotice").html("");
+    $("#nc572EpampletLetter").html("");
+    $("#ncDes569ELetter").html("");
+
+    var attchIds = [];
+    if (isAccNtcReq) {
+        attchIds.push("accessibilityNotice");
+    }
+    if (is572ELetterReq) {
+        attchIds.push("nc572EpampletLetter");
+    }
+    if (is569ELetterReq) {
+        attchIds.push("ncDes569ELetter");
+    }
+    var accPrefferedSPAEl;
+    $.ajax({
+        url: tinyurl + '/loadAttchFromDB',
+        type: 'POST',
+        async: false,
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        data: JSON.stringify({ "attchIds": attchIds, "sendToPartyId": sendToPartyId })
+    }).done(function (data) {
+        if (data) {
+            data.forEach(element => {
+                if (element[0] == 'accPrefferedSPA') {
+                    accPrefferedSPAEl = localeCd && localeCd == "es_US" ? element[2] : element[1];
+                }
+                else{
+                    $('#' + element[0]).html(localeCd && localeCd == "es_US" ? element[2] : element[1]);
+                }
+            });
+            $('#accPrefferedSPA').html(accPrefferedSPAEl);
+
+        }
+    })
+
+}
+
+function loadDBDetails() {
+    $.ajax({
+        url: tinyurl + '/loadDBBlocks?formId=' + trnsDicCdSuffix,
+        type: 'POST',
+        async: false
+    }).done(function (data) {
+        if (data) {
+            data.forEach(element => {
+                $('#my-expressjs-tinymce-app [data-element-code=' + element[0] + ']').html(element[1]);
+                $('#draggables [data-element-code=' + element[0] + ']').html(element[1]);
+            });
+        }
+    })
+}
+
+function loadSPDBDetails() {
+    $.ajax({
+        url: tinyurl + '/loadDBBlocks?formId=' + trnsDicCdSuffix,
+        type: 'POST',
+        async: false
+    }).done(function (data) {
+        if (data) {
+            data.forEach(element => {
+                $('#spHtmlUnitsHolder').append(`<div data-element-code="${element[0]}">${element[2]}</div>`);
+            });
+        }
+    })
+}
+
+function moveFootnotes(content) {
+    try{
+        const tempContainer = document.createElement('div');
+        tempContainer.innerHTML = content;
+        const footnotes = tempContainer.querySelector('.mce-footnotes');
+
+        if (footnotes != null) {
+
+
+            // Get both target elements
+            const target1 = tempContainer.querySelector('#nc572EpampletLetter');
+            const target2 = tempContainer.querySelector('#accessibilityNotice');
+
+            if (target1 && target1.parentNode) {
+                const clone1 = footnotes.cloneNode(true); // Clone for first target
+                target1.parentNode.insertBefore(clone1, target1);
+            }
+
+            if (target2 && target2.parentNode) {
+                const clone2 = footnotes.cloneNode(true); // Clone for second target
+                target2.parentNode.insertBefore(clone2, target2);
+            }
+
+            // Remove the original footnotes node
+            footnotes.remove();
+        }
+    
+        return tempContainer.innerHTML;
+    }
+    catch(error) {
+        logger("error", error.mesage + " " + error.stack)
+    }
+}
+
+async function findTextPositionInPDF(pdfBlob, searchText) {
+    const arrayBuffer = await pdfBlob.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+
+        for (const item of textContent.items) {
+            if (item.str.includes(searchText)) {
+                const y = item.transform[5];
+                const height = page.view[3];
+
+                let position;
+                if (y > height * 0.66) {
+                    position = 'top';
+                } else if (y > height * 0.33) {
+                    position = 'middle';
+                } else {
+                    position = 'bottom';
+                }
+
+                return {
+                    text: item.str,
+                    page: pageNum,
+                    y_position: y,
+                    position
+                };
+            }
+        }
+    }
+
+    return null;
+}
+
+function loadDBDetailsByIds(ids, elements, engJSONmap) {
+
+    $.ajax({
+        url: tinyurl + '/loadDBBlocksByCds',
+        async: false,
+        type: 'POST',
+        data: JSON.stringify({ "codes": ids }),
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' }
+    }).done(function (data) {
+        if (data) {
+            data.forEach(async (dbElements) => {
+                // Document Specific Element
+                const clonedEl = elements.get(dbElements[0]).cloneNode(true);
+                clonedEl.querySelectorAll(`.elmnt_modified`).forEach(clndEl => {
+                    clndEl.classList.remove('elmnt_modified')
+                });
+                clonedEl.innerHTML = clonedEl.innerHTML
+                    .replaceAll('<strong>', '<b>').replaceAll('</strong>', '</b>')
+                    .replaceAll('&nbsp;', ' ').replaceAll(/\s+/g, ' ');
+                clonedEl.querySelectorAll('[data-json-key]').forEach(jsDt => {
+                    jsDt.innerHTML = '';
+                });
+
+                // Template version from DB
+                var dbDomEl = document.createElement('div');
+                dbDomEl.innerHTML = dbElements[1].trim()
+                    .replaceAll('&nbsp;', ' ').replaceAll(/\s+/g, ' ');
+
+                dbDomEl.querySelectorAll('[data-json-key]').forEach(jsDt => {
+                    jsDt.innerHTML = '';
+                });
+
+                if (clonedEl.innerText.replace(/\s+/g, " ").trim() === dbDomEl.innerText.replace(/\s+/g, " ").trim()
+                    && clonedEl.innerHTML.replace(/\s*/g, "").trim() === dbDomEl.innerHTML.replace(/\s*/g, "").trim()) {
+                    var orgEl = elements.get(dbElements[0]);
+                    orgEl.querySelectorAll('[data-json-key]').forEach(function (engJsonElement, index) {
+                        engJSONmap.set(engJsonElement.getAttribute('data-json-key'), engJsonElement.innerHTML);
+                    });
+                    orgEl.setAttribute("translate", "no");
+                    orgEl.querySelectorAll(`.elmnt_modified`).forEach(clndEl => {
+                        clndEl.classList.remove('elmnt_modified')
+                    });
+                    orgEl.innerHTML = "";
+                }
+            });
+        }
+    })
+
+}
+
+function loadUnEditedTextField(el, engJSONmap) {
+    logger("info", "Initiating - translate-text");  
+
+    $.ajax({
+        url: aiTrasnServiceUrl + "/translate-text",
+        type: 'POST',
+        async: false,
+        timeout: 30000, 
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        dataType: 'json',
+        contentType: "application/json",
+        data: JSON.stringify({
+            "fromLocale": "en_US",
+            "toLocale": "es_US",
+            "text": engJSONmap.get(el.getAttribute('data-json-key'))
+        }),
+        success: function (response) {
+            el.innerHTML = response.translatedText;
+        },
+        error: function (xhr, status, error) {
+            if (status === 'timeout') {
+                logger("error", "translate-text timeout")
+              } else {
+                logger("error", "translate-text errored")
+
+              }
+        }
+    });
+
+    logger("info", "Completed - translate-text");  
+
+}
+
+function processNonDicTranslation() {
+
+    try {
+        $('#accessibilityNotice').html('');
+        
+        // Get all elements in the document
+        const allElements = document.querySelectorAll("[translate]"); 
+        
+        // Iterate through each element and remove the attribute
+        allElements.forEach(element => {
+        element.removeAttribute('translate'); 
+        });
+        
+        //Encode content (to base64) before sending to translate
+        var base64html = window.btoa(encodeURIComponent(document.getElementById("my-expressjs-tinymce-app").innerHTML).replace(/%([0-9A-F]{2})/g,
+            function toSolidBytes(match, p1) {
+                return String.fromCharCode('0x' + p1);
+            }));
+    
+        // Translate the encoded Html
+        $.ajax({
+            url: aiTrasnServiceUrl + "/translate-html",
+            method: 'POST',
+            async: false,
+            timeout: 30000, 
+            headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            dataType: 'json',
+            contentType: "application/json",
+            data: JSON.stringify({
+                "fromLocale": "en_US",
+                "toLocale": "es_US",
+                "html": base64html
+            }),
+            success: function (response) {
+                document.getElementById("my-expressjs-tinymce-app").innerHTML = response.translatedCntn;
+    
+            },
+            error: function (xhr, status, error) {
+                if (status === 'timeout') {
+                    logger("error", "translate-html timeout")
+                  } else {
+                    logger("error", "translate-html errored")
+    
+                  }
+            }
+        });
+
+        loadAccNotice();
+    
+    }
+    catch (error){
+        logger("error", error.message + " " + error.stack);
+    }
+}
+
+function loadAccNotice(){
+    
+    const requestParams = (new URL(document.location)).searchParams;
+    var localeCd = requestParams.get('localeCd');
+    var attchIds = ['accessibilityNotice'];
+    var accPrefferedSPAEl;
+
+    $.ajax({
+        url: tinyurl + '/loadAttchFromDB',
+        type: 'POST',
+        async: false,
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        data: JSON.stringify({ "attchIds": attchIds, "sendToPartyId": sendToPartyId })
+    }).done(function (data) {
+        if (data) {
+            data.forEach(element => {
+                if (element[0] == 'accPrefferedSPA') {
+                    accPrefferedSPAEl = localeCd && localeCd == "es_US" ? element[2] : element[1];
+                }
+                $('#' + element[0]).html(localeCd && localeCd == "es_US" ? element[2] : element[1]);
+            });
+            $('#accPrefferedSPA').html(accPrefferedSPAEl);
+
+        }
+    })
+}

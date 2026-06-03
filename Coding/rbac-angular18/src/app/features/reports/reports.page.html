@@ -1,0 +1,17 @@
+﻿<section class='page-header'>
+  <div>
+    <h1>Reports</h1>
+    <p>Only users with the reports permission can reach this view.</p>
+  </div>
+</section>
+
+<div class='card report-card' *ngFor='let report of reports'>
+  <div>
+    <div class='report-title'>{{ report.name }}</div>
+    <div class='muted'>{{ report.owner }}</div>
+  </div>
+  <div class='report-meta'>
+    <span>{{ report.updated }}</span>
+    <span class='status'>{{ report.status }}</span>
+  </div>
+</div>

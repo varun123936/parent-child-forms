@@ -1,0 +1,258 @@
+BASIC (You MUST be rock solid)
+
+These are non-negotiable. If you struggle here, interviewers downgrade immediately.
+
+1️⃣ URL Shortener
+
+Why it’s important
+
+Almost guaranteed question
+
+Tests fundamentals + performance
+
+You must know
+
+REST API design
+
+Unique ID generation
+
+Redis caching
+
+DB indexing
+
+Redirect status codes
+
+Common follow-ups
+
+What if Redis goes down?
+
+How to avoid collisions?
+
+How to scale reads?
+
+2️⃣ Authentication & Authorization System
+
+Example
+
+Login, Signup, Logout using JWT
+
+You must know
+
+JWT vs Sessions
+
+Refresh tokens
+
+Token expiry & rotation
+
+Role-based access control (RBAC)
+
+Follow-ups
+
+How do you revoke a JWT?
+
+Where do you store refresh tokens?
+
+How to prevent token theft?
+
+3️⃣ Rate Limiter
+
+Example
+
+API Gateway rate limiting
+
+You must know
+
+Token bucket vs Fixed window
+
+Redis atomic ops
+
+Distributed rate limiting
+
+Follow-ups
+
+How do you rate-limit across multiple servers?
+
+What happens during Redis failure?
+
+🟡 INTERMEDIATE (This is where 4-year candidates are judged)
+
+Interviewers expect depth + real-world handling.
+
+4️⃣ Notification System
+
+Example
+
+Email / SMS / Push notifications
+
+You must know
+
+Async processing
+
+Queues (Kafka / SQS / RabbitMQ)
+
+Retry & DLQ
+
+Idempotent consumers
+
+Follow-ups
+
+How do you guarantee delivery?
+
+How do you handle provider failures?
+
+5️⃣ File Upload & Storage System
+
+Example
+
+Google Drive / S3 uploads
+
+You must know
+
+Multipart uploads
+
+Signed URLs
+
+Virus scanning
+
+Upload resume
+
+Follow-ups
+
+How do you upload a 5GB file?
+
+How do you prevent duplicate uploads?
+
+6️⃣ Logging & Monitoring System
+
+Example
+
+Centralized logging (ELK)
+
+You must know
+
+Structured logs
+
+Log ingestion
+
+Indexing & search
+
+Alerts
+
+Follow-ups
+
+How do you debug production issues?
+
+How do you avoid logging sensitive data?
+
+🔵 ADVANCED (Strong 4-year / borderline senior)
+
+You don’t need all, but 1–2 here makes you stand out.
+
+7️⃣ Chat / Real-Time Messaging System
+
+Example
+
+WhatsApp / Slack-like system
+
+You must know
+
+WebSockets
+
+Message ordering
+
+Online/offline handling
+
+Read receipts
+
+Follow-ups
+
+How do you guarantee message delivery?
+
+What happens when user is offline?
+
+8️⃣ Feed System (Instagram / LinkedIn)
+
+You must know
+
+Fan-out on write vs read
+
+Timeline generation
+
+Cache-heavy systems
+
+Pagination strategies
+
+Follow-ups
+
+How to handle celebrities with millions of followers?
+
+How to refresh feed efficiently?
+
+9️⃣ Payment Processing System
+
+Example
+
+Stripe-like payment flow
+
+You must know
+
+Idempotency keys
+
+Transactions
+
+Webhooks
+
+Failure recovery
+
+Follow-ups
+
+How do you prevent double charges?
+
+What happens if webhook fails?
+
+🎯 Interview Expectation Matrix (4 Years)
+Level	Expectation
+Basic	100% solid
+Intermediate	Very strong
+Advanced	At least 1 deep project
+🧠 How Interviewers Evaluate You
+
+They check if you can:
+
+Identify bottlenecks
+
+Discuss trade-offs
+
+Handle failures
+
+Scale incrementally
+
+Not just draw boxes.
+
+🔥 Recommended Preparation Order
+
+URL Shortener
+
+Auth System
+
+Rate Limiter
+
+Notification System
+
+File Upload
+
+ONE advanced system (Chat / Feed / Payments)
+
+💡 Golden Tip for 4-Year Devs
+
+Always relate answers to:
+
+Node.js event loop
+
+Async I/O
+
+Horizontal scaling
+
+Redis & queues
+
+This signals real backend experience.

@@ -1,0 +1,175 @@
+Scenario 1: Validate API Request Body
+
+(Object.keys)
+
+Problem
+
+Reject request if body is empty.
+
+app.post('/user', (req, res) => {
+  if (Object.keys(req.body).length === 0) {
+    return res.status(400).json({ error: 'Request body is empty' });
+  }
+
+  res.send('User created');
+});
+
+
+👉 Very common in production APIs.
+
+🔹 Scenario 2: Whitelist Allowed Fields
+
+(Object.entries)
+
+Problem
+
+Only allow specific fields to update.
+
+const allowedFields = ['name', 'email'];
+
+app.put('/user', (req, res) => {
+  const updates = {};
+
+  for (const [key, value] of Object.entries(req.body)) {
+    if (allowedFields.includes(key)) {
+      updates[key] = value;
+    }
+  }
+
+  res.json(updates);
+});
+
+
+👉 Prevents unwanted DB updates.
+
+🔹 Scenario 3: Merge Request Data
+
+(Object.assign)
+
+app.post('/profile', (req, res) => {
+  const defaultProfile = { role: 'user', active: true };
+
+  const profile = Object.assign({}, defaultProfile, req.body);
+
+  res.json(profile);
+});
+
+
+👉 Used when setting default values.
+
+🔹 Scenario 4: Hide Sensitive Fields
+
+(Object.values + destructuring)
+
+app.get('/user', (req, res) => {
+  const user = {
+    id: 1,
+    name: 'Varun',
+    password: 'secret123',
+    email: 'test@gmail.com'
+  };
+
+  const { password, ...safeUser } = user;
+
+  res.json(safeUser);
+});
+
+
+👉 MUST in APIs (never send passwords).
+
+🔹 Scenario 5: Freeze Config Object
+
+(Object.freeze)
+
+const config = Object.freeze({
+  port: 3000,
+  env: 'production'
+});
+
+// config.port = 5000 ❌
+
+
+👉 Prevents accidental config changes.
+
+🔹 Scenario 6: Check Property Safely
+
+(Object.hasOwn)
+
+app.post('/login', (req, res) => {
+  if (!Object.hasOwn(req.body, 'email')) {
+    return res.status(400).send('Email is required');
+  }
+
+  res.send('OK');
+});
+
+🔹 Scenario 7: Transform DB Response
+
+(Object.entries)
+
+function formatResponse(data) {
+  const result = {};
+
+  for (const [key, value] of Object.entries(data)) {
+    result[key.toUpperCase()] = value;
+  }
+
+  return result;
+}
+
+res.json(formatResponse(user));
+
+🔹 Scenario 8: API Response Mapping
+
+(Rename keys)
+
+function mapUser(user) {
+  return {
+    userId: user.id,
+    userName: user.name,
+    userEmail: user.email
+  };
+}
+
+res.json(mapUser(dbUser));
+
+🔹 Scenario 9: Validate Required Fields
+
+(every + Object.keys)
+
+const requiredFields = ['email', 'password'];
+
+app.post('/login', (req, res) => {
+  const isValid = requiredFields.every(field =>
+    Object.hasOwn(req.body, field)
+  );
+
+  if (!isValid) {
+    return res.status(400).send('Missing fields');
+  }
+
+  res.send('Login success');
+});
+
+🔹 Scenario 10: Clone Request Object
+
+(Avoid mutation)
+
+app.post('/order', (req, res) => {
+  const order = { ...req.body }; // shallow copy
+  order.createdAt = new Date();
+
+  res.json(order);
+});
+
+🧠 Why These Are Important in APIs?
+
+Input validation
+
+Security
+
+Clean data handling
+
+Prevent bugs
+
+Production safety

@@ -1,0 +1,417 @@
+What is Jasmine?
+Jasmine is a JavaScript testing framework used to write test cases and assertions.
+
+What is Karma?
+Karma is a test runner that executes Jasmine tests in real browsers.
+
+What is Unit Testing? (Very Simple)
+Unit testing means testing one small piece of code in isolation
+(component, service, or function).
+
+Unit Test vs Regression Test?
+Unit testing validates individual components or services, while regression testing ensures that existing functionality continues to work after changes.
+
+Unit Test vs Integration Test
+A unit test checks one small piece of code in isolation, without real dependencies.
+An integration test checks how multiple parts work together.
+
+1. describe(...)
+Groups related test cases
+Represents one test suite
+
+To test Service functionality or Compoentt functionaity
+We need to create instance of service or componet
+Declare a variable to hold the service instance
+
+2. beforeEach(...)
+Runs before every test case
+Ensures a fresh setup
+
+TestBed → creates Angular testing environment
+fixture → wrapper around component. Using this we can create component instance. We can detect changes(Update UI).
+Fixture is a wrapper that gives access to component instance and DOM.
+it('should display count in template', () => {
+  component.increment();
+  fixture.detectChanges();
+
+  const text = fixture.nativeElement.querySelector('p').textContent;
+  expect(text).toContain('1');
+});
+
+componentInstance → actual component object
+
+TestBed.configureTestingModule({});
+What it does
+Creates a testing environment
+Similar to Angular module setup
+Registers services/components for testing
+
+service = TestBed.inject(FormBuilderService);
+What it does
+Gets a new instance of the service
+Uses Angular’s dependency injection
+
+3. it(...)
+It defines one test case
+
+let httpMock: HttpTestingController;
+a special Angular testing tool that lets us mock HTTP requests instead of calling a real backend.
+
+afterEach(() => {
+  httpMock.verify(); // Ensure no outstanding requests
+});
+This checks that all expected HTTP requests were made and resolved.
+Prevents “leaking” requests between tests.
+Ensures each test is clean and independent.
+
+TestBed.configureTestingModule: Creates a mini Angular environment just for testing.
+HttpClientTestingModule: Replaces real HTTP calls with fake ones (so tests don’t hit real APIs).
+providers: [UserService]: Registers the service we want to test.
+TestBed.inject(...): Gets instances of UserService and HttpTestingController so we can use them in tests.
+
+This test setup is for UserService. We use Angular’s TestBed to create a fake testing environment. 
+Instead of making real HTTP calls, we import HttpClientTestingModule and use HttpTestingController to mock requests. 
+In beforeEach, we initialize the service and the mock controller. In afterEach, we call httpMock.verify() to ensure no leftover requests remain. 
+This makes our tests reliable, isolated, and prevents false positives.
+
+1. Testing Template
+let component: CounterComponent;
+  let fixture: ComponentFixture<CounterComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      declarations: [CounterComponent]
+    });
+
+    fixture = TestBed.createComponent(CounterComponent);
+    component = fixture.componentInstance;
+  });
+it('should display count in template', () => {
+  component.increment();
+  fixture.detectChanges();
+
+  const text = fixture.nativeElement.querySelector('p').textContent;
+  expect(text).toContain('1');
+});
+
+2. Testing service
+describe('MathService', () => {
+  let service: MathService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    service = TestBed.inject(MathService);
+  });
+
+  it('should multiply numbers', () => {
+    expect(service.multiply(2, 3)).toBe(6);
+  });
+});
+
+3, Testing service with Httpmock
+import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { UserService } from './user.service';
+
+describe('UserService', () => {
+  let service: UserService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],   // Step 2: Register HttpClient mock
+      providers: [UserService]              // Step 2: Register service
+    });
+
+    service = TestBed.inject(UserService);          // Step 3: Inject service
+    httpMock = TestBed.inject(HttpTestingController); // Step 3: Inject Http mock
+  });
+
+  it('should return user name', () => {
+    expect(service.getUserName()).toBe('Varun');    // Step 4: Test logic
+  });
+
+  it('should fetch users from API', () => {
+    const mockUsers = [{ id: 1, name: 'Varun' }, { id: 2, name: 'Teja' }];
+
+    service.getUsers().subscribe(users => {
+      expect(users.length).toBe(2);
+      expect(users).toEqual(mockUsers);
+    });
+
+    const req = httpMock.expectOne('/api/users');   // Step 5: Verify request
+    expect(req.request.method).toBe('GET');
+    req.flush(mockUsers);                           // Provide fake response
+  });
+
+  afterEach(() => {
+    httpMock.verify(); // Ensure no pending requests
+  });
+});
+
+Service calls this.http.get('/api/users').
+Test intercepts it with httpMock.expectOne.
+Test checks the request method is GET.
+Test responds with fake data using req.flush(mockUsers).
+Service receives that fake data, and your subscribe block verifies it.
+
+5️⃣ Mocking a Dependency (VERY IMPORTANT)
+Component using API service
+constructor(private api: ApiService) {}
+
+getData() {
+  return this.api.fetchData();
+}
+
+Mock Service
+class MockApiService {
+  fetchData() {
+    return of('mock data');
+  }
+}
+
+Use in Test
+TestBed.configureTestingModule({
+  providers: [
+    { provide: ApiService, useClass: MockApiService }
+  ]
+});
+
+
+🧠 Meaning:
+We replace real API with fake one
+
+Mocking HTTP means faking the backend response without running any server.
+
+| Term         | Meaning                                |
+| ------------ | -------------------------------------- |
+| Mock Service | Replace entire service with fake class |
+| Mock HTTP    | Use real service, fake backend         |
+
+Mock Service (UNIT TEST)
+{ provide: UserService, useClass: MockUserService }
+
+✔ Component logic only
+❌ Service logic ignored
+
+🟢 Mock HTTP (INTEGRATION TEST)
+imports: [HttpClientTestingModule]
+
+✔ Service logic tested
+✔ No real backend
+
+Q1. What is unit testing?
+Answer:
+Unit testing validates individual functions or components in isolation by mocking dependencies.
+
+Q2. What is integration testing?
+Answer:
+Integration testing verifies interaction between multiple components or services.
+
+Q3. Difference between unit and integration testing?
+Answer:
+Unit tests check isolated logic, while integration tests verify how multiple units work together.
+
+Q4. Why not call real backend in tests?
+Answer:
+Because tests become slow, unreliable, and environment-dependent.
+
+Q5. When do you mock services?
+Answer:
+In unit testing, to isolate the component logic.
+
+Q6. What do you mock in integration tests?
+Answer:
+Only external systems like HTTP or databases, not internal services.
+
+Q1. When do you mock services?
+Answer:
+When writing unit tests to isolate component logic from its dependencies.
+
+Q2. What do you mock in integration testing?
+Answer:
+Only external systems like HTTP or database, not internal services.
+
+Q3. Why not mock services in integration tests?
+Answer:
+Because integration tests verify how real components and services work together.
+
+Q4. Why not call real backend?
+Answer:
+It makes tests slow, flaky, and environment dependent.
+
+In Angular, I mock services in unit tests to isolate component logic, and in integration tests I use real services while mocking only external boundaries like HTTP.
+
+
+How you test component?
+Scenario
+
+Component:
+
+Calls service
+
+Displays user name
+
+Handles button click
+
+Component
+@Component({
+  selector: 'app-user',
+  template: `
+    <p>{{ user?.name }}</p>
+    <button (click)="loadUser()">Load</button>
+  `
+})
+export class UserComponent {
+  user: any;
+
+  constructor(private userService: UserService) {}
+
+  loadUser() {
+    this.userService.getUser().subscribe(user => {
+      this.user = user;
+    });
+  }
+}
+
+Unit Test (Component Testing)
+Step 1: Mock the Service
+class MockUserService {
+  getUser() {
+    return of({ name: 'Varun' });
+  }
+}
+
+Step 2: Configure TestBed
+describe('UserComponent', () => {
+  let fixture: ComponentFixture<UserComponent>;
+  let component: UserComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [UserComponent],
+      providers: [
+        { provide: UserService, useClass: MockUserService }
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(UserComponent);
+    component = fixture.componentInstance;
+  });
+
+Step 3: Test Component Logic
+  it('should load user on loadUser()', () => {
+    component.loadUser();
+    expect(component.user.name).toBe('Varun');
+  });
+
+Step 4: Test Template Rendering
+  it('should render user name in template', () => {
+    component.loadUser();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.querySelector('p').textContent;
+    expect(text).toContain('Varun');
+  });
+});
+
+5️⃣ Testing User Interaction (Click)
+it('should load user on button click', () => {
+  spyOn(component, 'loadUser');
+
+  const button = fixture.nativeElement.querySelector('button');
+  button.click();
+
+  expect(component.loadUser).toHaveBeenCalled();
+});
+
+6️⃣ What do we MOCK when testing components?
+Dependency	Mock?	Why
+Services	✅ Yes	Isolate component
+HTTP	❌ Not directly	Service handles it
+Child components	Optional	Shallow testing
+Pipes	Optional	Reduce noise
+7️⃣ What we DO NOT test in component tests
+
+❌ Backend behavior
+❌ Angular internal code
+❌ CSS pixel-perfect layout
+
+8️⃣ Common Interview Questions & Answers
+Q1. How do you test an Angular component?
+
+Answer:
+By using TestBed to create the component, mocking its dependencies, triggering lifecycle methods, and asserting component logic and template output.
+
+Q2. Why mock services in component tests?
+
+Answer:
+To isolate component logic and avoid dependency on backend or service behavior.
+
+Q3. How do you test DOM updates?
+
+Answer:
+By calling fixture.detectChanges() and querying the native DOM.
+
+Q4. What is ComponentFixture?
+
+Answer:
+It is a wrapper that gives access to both the component instance and rendered DOM.
+
+9️⃣ Ultra-Short Memory Version
+
+Create component → mock dependencies → trigger logic → detect changes → assert DOM.
+
+
+How to test services?
+@Injectable()
+export class UserService {
+  constructor(private http: HttpClient) {}
+
+  getUsers() {
+    return this.http.get<User[]>('/api/users');
+  }
+}
+
+describe('UserService', () => {
+  let service: UserService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [UserService]
+    });
+
+    service = TestBed.inject(UserService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  it('should fetch users from API', () => {
+    service.getUsers().subscribe(users => {
+      expect(users.length).toBe(2);
+    });
+
+    const req = httpMock.expectOne('/api/users');
+    expect(req.request.method).toBe('GET');
+
+    req.flush([
+      { id: 1, name: 'Varun' },
+      { id: 2, name: 'Teja' }
+    ]);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+  });
+});
+
+| Assertion            | Meaning                |
+| -------------------- | ---------------------- |
+| `toBe()`             | Exact match            |
+| `toEqual()`          | Deep object comparison |
+| `toBeTruthy()`       | Value exists           |
+| `toBeFalse()`        | Boolean false          |
+| `toContain()`        | Contains value         |
+| `toHaveBeenCalled()` | Spy called             |
+

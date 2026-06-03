@@ -1,0 +1,50 @@
+﻿<div class='login-page'>
+  <section class='hero'>
+    <div class='eyebrow'>Production-ready RBAC</div>
+    <h1>Control access with roles and permissions.</h1>
+    <p>Switch between mock users to see guards and directives in action.</p>
+    <div class='role-cards'>
+      <div class='role-card' *ngFor='let user of users'>
+        <div class='role-title'>{{ user.roles.join(' / ') }}</div>
+        <div class='role-name'>{{ user.fullName }}</div>
+        <div class='role-meta muted'>{{ user.username }}</div>
+        <button type='button' class='ghost' (click)='quickLogin(user.username)'>Login as {{ user.roles[0] }}</button>
+      </div>
+    </div>
+  </section>
+
+  <form class='login-card' [formGroup]='form' (ngSubmit)='submit()'>
+    <h2>Sign in</h2>
+    <p class='muted'>Default password: <strong>{{ defaultPassword }}</strong></p>
+
+    <label>
+      Username
+      <select formControlName='username'>
+        <option *ngFor='let user of users' [value]='user.username'>
+          {{ user.username }} ({{ user.roles.join(', ') }})
+        </option>
+      </select>
+    </label>
+
+    <label>
+      Password
+      <input type='password' formControlName='password' autocomplete='current-password' />
+    </label>
+
+    <div class='actions'>
+      <button type='submit' [disabled]='isLoading()'>
+        {{ isLoading() ? 'Signing in...' : 'Sign in' }}
+      </button>
+    </div>
+
+    <div class='error' *ngIf='errorMessage()'>{{ errorMessage() }}</div>
+
+    <div class='preview' *ngIf='selectedUser as user'>
+      <div class='preview-title'>Selected user access</div>
+      <div class='chips'>
+        <span class='chip' *ngFor='let role of user.roles'>{{ role }}</span>
+        <span class='chip accent' *ngFor='let perm of user.permissions'>{{ perm }}</span>
+      </div>
+    </div>
+  </form>
+</div>

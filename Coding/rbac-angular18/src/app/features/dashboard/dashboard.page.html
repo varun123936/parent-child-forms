@@ -1,0 +1,53 @@
+﻿<section class='page-header'>
+  <div>
+    <h1>Dashboard</h1>
+    <p>Welcome back, {{ user()?.fullName }}. Your access is evaluated in real time.</p>
+  </div>
+  <div class='badge'>Mock environment</div>
+</section>
+
+<div class='stat-grid'>
+  <div class='card stat' *ngFor='let stat of stats'>
+    <div class='stat-label'>{{ stat.label }}</div>
+    <div class='stat-value'>{{ stat.value }}</div>
+    <div class='stat-trend'>{{ stat.trend }}</div>
+  </div>
+</div>
+
+<section class='section'>
+  <h2>Quick access</h2>
+  <div class='quick-grid'>
+    <a class='card quick-card' *appHasPermission='permissions.VIEW_REPORTS' routerLink='/reports'>
+      <h3>Reports</h3>
+      <p>Analytics and export-ready insights.</p>
+    </a>
+
+    <a class='card quick-card' *appHasRole='roles.ADMIN' routerLink='/admin'>
+      <h3>Admin Console</h3>
+      <p>Manage users, roles, and approvals.</p>
+    </a>
+
+    <a class='card quick-card' *appHasPermission='permissions.EDIT_SETTINGS' routerLink='/settings'>
+      <h3>Settings</h3>
+      <p>Update configuration and feature flags.</p>
+    </a>
+  </div>
+</section>
+
+<section class='section'>
+  <h2>Current access</h2>
+  <div class='card access-card'>
+    <div>
+      <div class='muted'>Roles</div>
+      <div class='chips'>
+        <span class='chip' *ngFor='let role of user()?.roles || []'>{{ role }}</span>
+      </div>
+    </div>
+    <div>
+      <div class='muted'>Permissions</div>
+      <div class='chips'>
+        <span class='chip accent' *ngFor='let perm of user()?.permissions || []'>{{ perm }}</span>
+      </div>
+    </div>
+  </div>
+</section>

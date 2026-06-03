@@ -1,0 +1,30 @@
+﻿<section class='page-header'>
+  <div>
+    <h1>Admin Console</h1>
+    <p>Only Admin role can access this route.</p>
+  </div>
+</section>
+
+<div class='card table-card'>
+  <div class='table-row header'>
+    <div>Name</div>
+    <div>Username</div>
+    <div>Roles</div>
+    <div>Direct permissions</div>
+  </div>
+  <div class='table-row' *ngFor='let user of users'>
+    <div>{{ user.fullName }}</div>
+    <div class='mono'>{{ user.username }}</div>
+    <div class='chips'>
+      <span class='chip' *ngFor='let role of user.roles'>{{ role }}</span>
+    </div>
+    <div class='chips'>
+      <span class='chip accent' *ngFor='let perm of user.permissions'>{{ perm }}</span>
+      <span class='muted' *ngIf='user.permissions.length === 0'>Inherited only</span>
+    </div>
+  </div>
+</div>
+
+<div class='card note'>
+  <strong>Tip:</strong> Permissions are resolved by role plus any user-specific overrides.
+</div>

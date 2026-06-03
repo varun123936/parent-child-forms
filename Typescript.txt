@@ -1,0 +1,25 @@
+In Typescript, the type of variable is determined at runtime.
+Typescript is nothing but javascript with type checking.
+In Typescript, we can catch errors at compile time. No need to run or test.
+
+Browsers don't understand typescript code. So we need to convert it to javascript using typescript compiler.
+
+tsconfig.json is a configuration file for typescript compiler.
+tsc --init command will generate tsconfig.json.
+
+In tsconfig.json
+{
+  "compilerOptions": {
+    "outDir": "./dist",        // put compiled files in dist folder
+    "rootDir": "./src",        // keep TS files in src folder
+    "target": "ES6"
+  },
+  "exclude": ["**/*.js"]       // ignore JS files
+}
+
+code completion — the editor knows course is a string, so it suggests string methods.
+
+Type alias - Go through
+
+
+

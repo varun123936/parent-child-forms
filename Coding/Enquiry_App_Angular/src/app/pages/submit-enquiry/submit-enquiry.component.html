@@ -1,0 +1,115 @@
+<section class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{{ isEditMode ? 'Update Enquiry' : 'Submit Enquiry' }}</h1>
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/enquiry-list">Back to list</a>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger py-2">{{ errorMessage }}</div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <div *ngIf="isLoading" class="text-muted">Loading form data...</div>
+
+      <form *ngIf="!isLoading" [formGroup]="enquiryForm" (ngSubmit)="submit()" class="row g-3" novalidate>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="title">Enquiry Title</label>
+          <input
+            id="title"
+            type="text"
+            class="form-control"
+            formControlName="title"
+            [class.is-invalid]="enquiryForm.controls.title.invalid && enquiryForm.controls.title.touched"
+          />
+          <div class="invalid-feedback">Title is required.</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="customerName">Customer Name</label>
+          <input
+            id="customerName"
+            type="text"
+            class="form-control"
+            formControlName="customerName"
+            [class.is-invalid]="enquiryForm.controls.customerName.invalid && enquiryForm.controls.customerName.touched"
+          />
+          <div class="invalid-feedback">Customer name is required.</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            [class.is-invalid]="enquiryForm.controls.email.invalid && enquiryForm.controls.email.touched"
+          />
+          <div class="invalid-feedback">Valid email is required.</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="phone">Phone</label>
+          <input
+            id="phone"
+            type="text"
+            class="form-control"
+            formControlName="phone"
+            [class.is-invalid]="enquiryForm.controls.phone.invalid && enquiryForm.controls.phone.touched"
+          />
+          <div class="invalid-feedback">Phone number is required.</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="categoryId">Category</label>
+          <select
+            id="categoryId"
+            class="form-select"
+            formControlName="categoryId"
+            [class.is-invalid]="enquiryForm.controls.categoryId.invalid && enquiryForm.controls.categoryId.touched"
+          >
+            <option [ngValue]="0">Select category</option>
+            <option *ngFor="let category of categories" [ngValue]="category.categoryId ?? category.id ?? 0">
+              {{ category.categoryName ?? category.name ?? 'Unnamed' }}
+            </option>
+          </select>
+          <div class="invalid-feedback">Please select a category.</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="statusId">Status</label>
+          <select
+            id="statusId"
+            class="form-select"
+            formControlName="statusId"
+            [class.is-invalid]="enquiryForm.controls.statusId.invalid && enquiryForm.controls.statusId.touched"
+          >
+            <option [ngValue]="0">Select status</option>
+            <option *ngFor="let status of statuses" [ngValue]="status.statusId ?? status.id ?? 0">
+              {{ status.statusName ?? status.name ?? 'Unnamed' }}
+            </option>
+          </select>
+          <div class="invalid-feedback">Please select a status.</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label" for="message">Message</label>
+          <textarea
+            id="message"
+            rows="5"
+            class="form-control"
+            formControlName="message"
+            [class.is-invalid]="enquiryForm.controls.message.invalid && enquiryForm.controls.message.touched"
+          ></textarea>
+          <div class="invalid-feedback">Message is required.</div>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Enquiry' : 'Create Enquiry') }}
+          </button>
+          <a class="btn btn-outline-secondary" routerLink="/enquiry-list">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

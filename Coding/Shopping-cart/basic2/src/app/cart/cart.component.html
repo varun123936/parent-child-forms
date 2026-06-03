@@ -1,0 +1,28 @@
+<div class="container mt-4">
+  <h2>Your Cart</h2>
+
+  <div *ngIf="cartItems.length; else emptyCart">
+    <ul class="list-group mb-3">
+      <li class="list-group-item" *ngFor="let item of cartItems">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ item.product.title }}</strong>
+            <br>
+            ₹{{ item.product.price }} × {{ item.quantity }} = ₹{{ item.product.price * item.quantity }}
+          </div>
+          <div>
+            <button class="btn btn-sm btn-outline-secondary me-1" (click)="removeOne(item.product.id)">−</button>
+            <button class="btn btn-sm btn-outline-secondary me-1" (click)="addOne(item.product)">+</button>
+            <button class="btn btn-sm btn-danger" (click)="removeItem(item.product.id)">Remove</button>
+          </div>
+        </div>
+      </li>
+    </ul>
+
+    <button class="btn btn-warning" (click)="clearCart()">Clear Cart</button>
+  </div>
+
+  <ng-template #emptyCart>
+    <p>Your cart is empty.</p>
+  </ng-template>
+</div>

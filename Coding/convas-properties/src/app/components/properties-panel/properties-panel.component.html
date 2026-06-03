@@ -1,0 +1,18 @@
+<div class="p-3 border rounded bg-light">
+      <h5>Properties Panel</h5>
+
+      <div *ngIf="selectedField; else noField">
+
+        <label class="form-label">Edit Label:</label>
+        <input
+          class="form-control"
+          [(ngModel)]="tempLabel"
+          (ngModelChange)="onLabelInput($event)"
+        />
+
+      </div>
+
+      <ng-template #noField>
+        <p>Select any field from canvas</p>
+      </ng-template>
+    </div>

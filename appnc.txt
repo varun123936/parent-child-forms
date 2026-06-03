@@ -1219,3 +1219,50 @@ $env:JASYPT_ENCRYPTOR_PASSWORD = "G0CvDz7oJn60"
 $env:NODE_OPTIONS = "--openssl-legacy-provider"
 $env:NODE_ENV = 'devnc'
         
+Interview Angle
+Basic: How do you temporarily store data in Node.js?? → Answer: Sessions, cache, or temporary variables.
+
+Intermediate: What happens if you need data across multiple requests? → Answer: Use express-session or external stores like Redis.
+
+Advanced: How do you handle data that must survive server restarts or multiple workers? → Answer: Use persistent storage (DB, Redis, message queues).
+
+
+const express = require("express");
+const redis = require("redis");
+const fetch = require("node-fetch");
+
+const app = express();
+const client = redis.createClient(); // default localhost:6379
+
+client.on("error", (err) => console.error("Redis error:", err));
+
+// Middleware to check cache
+function checkCache(req, res, next) {
+  const { query } = req.params;
+  client.get(query, (err, data) => {
+    if (err) throw err;
+    if (data) {
+      console.log("Cache hit!");
+      res.send(JSON.parse(data));
+    } else {
+      console.log("Cache miss!");
+      next();
+    }
+  });
+}
+
+// Route with caching
+app.get("/search/:query", checkCache, async (req, res) => {
+  const { query } = req.params;
+
+  // Simulate DB/API call
+  const results = await fetch(`https://api.example.com/products?q=${query}`)
+    .then(r => r.json());
+
+  // Save to Redis for later use
+  client.setex(query, 3600, JSON.stringify(results)); // expires in 1 hour
+
+  res.send(results);
+});
+
+app.listen(3000, () => console.log("Server running on port 3000"));

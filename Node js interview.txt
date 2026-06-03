@@ -1,0 +1,409 @@
+Most Important HTTP Status Codes (Interview + Real Project)
+
+| Status Code | Name                  | When to Use (Simple Explanation)                        | Real Express.js Example                                     |
+| ----------- | --------------------- | ------------------------------------------------------- | ----------------------------------------------------------- |
+| **200**     | OK                    | Request successful, data returned                       | `res.status(200).json(users)`                               |
+| **201**     | Created               | New resource created successfully                       | `res.status(201).json({ message: 'User created' })`         |
+| **204**     | No Content            | Request successful but no response body (mostly DELETE) | `res.status(204).send()`                                    |
+| **400**     | Bad Request           | Client sent invalid data                                | `res.status(400).json({ error: 'Invalid input' })`          |
+| **401**     | Unauthorized          | User not authenticated (token missing/invalid)          | `res.status(401).json({ message: 'Login required' })`       |
+| **403**     | Forbidden             | User authenticated but not allowed                      | `res.status(403).json({ message: 'Access denied' })`        |
+| **404**     | Not Found             | Resource does not exist                                 | `res.status(404).json({ message: 'User not found' })`       |
+| **409**     | Conflict              | Duplicate data (email already exists)                   | `res.status(409).json({ message: 'Email already exists' })` |
+| **422**     | Unprocessable Entity  | Validation passed but business rules failed             | `res.status(422).json({ message: 'Invalid email format' })` |
+| **500**     | Internal Server Error | Server crashed or unhandled error                       | `res.status(500).json({ message: 'Server error' })`         |
+| **502**     | Bad Gateway           | Downstream service failed (microservices)               | `res.status(502).json({ message: 'Auth service down' })`    |
+| **503**     | Service Unavailable   | Server temporarily unavailable                          | `res.status(503).json({ message: 'Try again later' })`      |
+
+
+Node.js is a runtime environment built on V8 for running JavaScript outside the browser.
+
+| Memory Type | Purpose                              |
+| ----------- | ------------------------------------ |
+| Stack       | Store simple values & function calls |
+| Heap        | Store objects & complex data         |
+
+Stack stores values, Heap stores objects, Stack points to Heap.
+
+Web APIs are browser-provided features that execute asynchronous operations outside the JavaScript call stack and communicate results back through the event loop using task queues.
+
+Web APIs + Event Loop (flow)
+JS Call Stack
+     |
+     | calls Web API
+     ↓
+Web APIs (Browser)
+     |
+     | after completion
+     ↓
+Callback Queue
+     |
+     ↓
+Event Loop → Call Stack
+
+Event Loop Phases:
+Timers → Poll → Check → Timers → Poll → Check → ...
+
+Timers - setTimeout
+
+What exactly happens in Poll Phase?
+Poll phase does 2 things:
+
+1️⃣ Executes I/O callbacks
+
+(file read, API response, DB response)
+
+2️⃣ Waits if nothing is ready
+
+Check - setimmediate
+
+Very Important**********:
+Example 3️⃣: File I/O + setTimeout + setImmediate
+const fs = require("fs");
+
+fs.readFile("test.txt", () => {
+  setTimeout(() => console.log("timeout"), 0);
+  setImmediate(() => console.log("immediate"));
+});
+
+What happens step-by-step?
+
+File finishes → callback goes to poll
+
+Inside poll:
+
+setImmediate → check queue
+
+setTimeout → timers queue
+
+Poll finishes
+
+Check phase → immediate
+
+Next loop → Timers → timeout
+Very Important**********
+
+while (true) {
+  // Execute all 6 phases in order
+  // Between each phase: Run microtasks (nextTick + Promises)
+  // Repeat forever
+}
+```
+
+### 2. **Phase Order (Simplified)**
+```
+Synchronous code → nextTick → Promises
+  ↓
+TIMERS → nextTick → Promises
+  ↓
+POLL → nextTick → Promises
+  ↓
+CHECK → nextTick → Promises
+  ↓
+CLOSE → nextTick → Promises
+  ↓
+(Repeat)
+
+What is await keyword?
+A. await pauses the current execution function and schedules the remaining code as a microtask, which runs after the call stack is empty.
+   await pauses ONLY the current async function, not the whole program.
+
+A: Start async function
+B: Normal JS code
+C: File read completed
+E: Timer executed
+D: DATA RECEIVED
+
+async/await Inside Loops(Very Important)
+
+❌ Mistake: await inside forEach
+items.forEach(async item => {
+  await save(item);
+});
+
+
+❌ forEach does not wait for async callbacks.
+❌ Errors not caught
+
+✅ Correct way 1: for...of (Sequential)
+for (const item of items) {
+  await save(item);
+}
+
+
+✔ Waits correctly
+✔ Order preserved
+
+✅ Correct way 2: Parallel execution (FASTEST)
+await Promise.all(
+  items.map(item => save(item))
+);
+
+
+✔ Best performance
+✔ All run together
+
+❌ Mistake: Using map without Promise.all
+items.map(async item => {
+  await save(item);
+});
+
+
+❌ Promises ignored
+
+✅ Fix
+await Promise.all(
+  items.map(item => save(item))
+);
+
+| Scenario          | Best approach      |
+| ----------------- | ------------------ |
+| Order matters     | `for...of` + await |
+| Independent tasks | `Promise.all`      |
+| Heavy async tasks | Parallel           |
+| Simple iteration  | for loop           |s
+
+Throtling
+Debounce
+
+*
+Prototype:
+Prototype is a shared object from which other objects inherit properties and methods.
+If JavaScript doesn’t find something in an object, it looks in its prototype.
+
+Prototype chaining is the process where JavaScript looks for a property or method in an object, and if it’s not found, it keeps searching in its prototype, 
+then its prototype’s prototype, until it finds it or reaches null.
+
+Why do we even need prototype chaining?
+Because JavaScript:
+Doesn’t copy methods into every object
+Shares behavior efficiently
+Supports inheritance without classes (originally)
+
+| Term        | Belongs to              | Used for                                        |
+| ----------- | ----------------------- | ----------------------------------------------- |
+| `prototype` | Constructor function    | Defines what methods objects will share         |
+| `__proto__` | Every JavaScript object | Points to where JS looks next (prototype chain) |
+
+__proto__
+It is an internal link that connects an object to its parent object.
+
+prototype
+It is an object used to store shared methods for objects created from a function.
+
+prototype: It belongs to functions, not normal objects.
+__proto__ is a hidden link that connects one object to another object.
+
+Prototype is needed for memory efficiency and method sharing.
+
+arr
+ ↓ (__proto__)
+Array.prototype
+ ↓
+Object.prototype
+ ↓
+null
+
+const arr = [];
+console.log(arr.__proto__ === Array.prototype); // true
+
+Polyfill = Missing feature fixer
+A polyfill is JavaScript code that adds missing features to older environments so modern code can run safely.
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+​Here are the Top 8 Node.js questions I ask Frontend Devs (and why):
+ Event Loop Phases Start     │
+    │   ├─ TIMERS                   │
+    │   ├─ PENDING                  │
+    │   ├─ IDLE                     │
+    │   ├─ POLL                     │
+    │   ├─ CHECK  ← setImmediate    │ ← Runs LAST (event loop phase)
+    │   └─ CLOSE
+
+1. ​The Event Loop (Real World)
+"Explain why a long-running for loop in Node.js blocks all incoming requests, but a database query doesn't."
+
+A) A long-running for loop blocks Node.js because it runs on the single-threaded call stack, 
+while a database query is offloaded to background threads or the OS, allowing the event loop to keep processing other requests.
+
+2. ​Streams vs. Buffers
+"If a user uploads a 4GB video file, how do you handle it without crashing the server's RAM? (Hint: Don't say fs.readFile)"
+​
+3. process.nextTick vs setImmediate
+"Which one executes first after the current operation, and why does it matter for recursive functions?"
+process.nextTick- Block Event Loop
+setImmediate - Does not block Event Loop
+
+4. ​Clustering
+"Node is single-threaded. How do we utilize a generic 8-core CPU server to handle more traffic?"
+
+cluster- cluster.fork()
+PM2- pm2 start app.js -i max
+
+5. ​Memory Leaks
+"How do closures and global variables in Node.js cause memory leaks differently than in the Browser?"
+
+A memory leak happens when memory is still held but never used or released.
+A closure is a function that remembers variables from where it was created.
+
+GC follows Mark and Sweep Algorithm.
+It starts from the root object, it marks everything that are reachable. Which are not marked will be sweeped.
+
+What is a Map?
+Map is a key-value store where you can use any value as a key.
+
+What is a WeakMap? set, get, has
+WeakMap is also a key-value store, but keys MUST be objects and are weakly held.
+
+
+| Feature               | Map  | WeakMap     |
+| --------------------- | ---- | ----------- |
+| Key type              | Any  | Object only |
+| Garbage collected     | ❌ No | ✔ Yes       |
+| Prevents memory leaks | ❌    | ✔           |
+| Iterable              | ✔    | ❌           |
+
+what is set? add
+A Set is a collection of unique values.
+const set = new Set();
+
+set.add(1);
+set.add(1);   // duplicate ignored
+set.add(2);
+
+console.log(set.size); // 2
+
+No duplicates
+✔ Can store any type (number, string, object)
+✔ Strong references → GC cannot clean automatically
+
+WeakSet stores only objects and holds them weakly, so GC can clean them.
+
+6. ​Middleware
+"In Express, if you forget to call next(), what happens to the request? How does this impact the user?"
+
+const express = require("express");
+const app = express();
+
+app.use((req, res, next) => {
+  console.log("Middleware 1");
+  next(); // passes control
+});
+
+app.use((req, res, next) => {
+  console.log("Middleware 2");
+  next(); // passes control
+});
+
+app.get("/", (req, res) => {
+  res.send("Hello World!");
+});
+
+app.listen(3000);
+
+Request enters Middleware 1 → calls next() → moves forward.
+Request enters Middleware 2 → calls next() → moves forward.
+Finally reaches the Route Handler → sends Response back to the user.
+If next() is missing at any middleware, the request gets stuck (red ❌), and the user never receives a response.
+
+7. ​The cluster Module vs. Worker Threads
+"When would you use a Worker Thread instead of spinning up a new Cluster fork?"
+
+8. ​Resiliency
+"If an unhandled exception occurs in a Node.js API, does the whole server crash? How do we prevent downtime?"
+
+
+If you want to crack system design rounds, next we should cover:
+
+Design URL Shortener (Node.js)
+
+Design Notification System
+
+Design Auth System (JWT + Redis)
+
+Design File Upload System
+
+Design Chat Application
+
+-------------------------------------------------------------------------------------------------------
+save 900 1 --> RDB snapshots
+appendonly yes -->AOF logs
+
+TTL = Time To Live → the maximum time an item can stay in the cache before it expires.
+Use LRU cache for small apps or single‑server scenarios where simplicity matters.
+
+Use Redis cache for large, distributed systems where multiple servers need to share cached data and persistence is important.
+
+Redis:
+Redis is basically a super-fast key-value store.
+
+Think of it like a giant dictionary in memory: you give it a key (like "user:123") and it instantly gives you the value (like "Varun").
+
+Because it keeps data in RAM (memory), it’s much faster than traditional databases that read/write from disk.
+
+Redis has 2 layers:
+
+Memory (RAM) – fast access
+
+Disk (Persistence) – safety
+
+When Redis starts:
+
+1️⃣  Load data from disk → RAM
+2️⃣  Start serving requests
+
+
+So when Redis restarts, it rehydrates memory from disk.
+
+⚡ Why It’s Called "In-Memory"
+Redis stores data in RAM, which is why it’s lightning fast.
+
+But RAM is volatile — meaning if the server crashes or restarts, normally all data would be lost.
+
+So Redis adds persistence options to make sure data isn’t gone forever.
+
+💾 How Redis Persists Data
+Redis has two main ways to save data to disk:
+
+RDB (Snapshotting)
+
+Redis takes a snapshot of all data at certain intervals (like every 5 minutes).
+
+It writes this snapshot to disk as a file.
+
+If the server crashes, Redis can reload the last snapshot.
+
+Downside: you may lose the most recent changes since the last snapshot.
+
+AOF (Append Only File)
+
+Redis logs every single write operation (like "SET user:123 Varun") into a file.
+
+On restart, Redis replays this log to rebuild the data.
+
+Safer than RDB because you lose little or no data, but the file can grow large.
+
+👉 Many people use both together: RDB for quick recovery + AOF for durability.
+
+🛠 Simple Analogy
+Imagine Redis as a whiteboard (fast to write and erase).
+
+To avoid losing everything if the whiteboard is wiped, Redis:
+
+Takes a photo of the board every few minutes (RDB).
+
+Or writes down every change in a notebook (AOF).
+
+This way, even if the board is erased (server crash), you can restore it from the photo or notebook.
+
+✅ Summary
+Redis is in-memory storage (fast like RAM).
+It persists data using snapshots (RDB) or write logs (AOF).
+
+Redis persists data to disk using RDB snapshots or AOF logs. On restart, Redis reloads this data into memory, 
+which is why data remains available even after stopping and restarting the server.”
+
+
+
+
