@@ -1,3 +1,11 @@
+(Scenario-Based)
+Interviewer:
+1. Suppose a user bookmarks /documents/123. The next day they open it without being logged in. What should happen?
+A. The application should redirect them to the login page while preserving the original URL as the returnUrl. After successful login, the application should redirect them back to /documents/123 instead of taking them to the dashboard.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+What is preLoadStrategy?
+
 Explain Angular architecture?
 A) Angular follows a component-based architecture where the UI is built using reusable components. Business logic and API interactions are handled in services, which are injected using Angular’s dependency injection system. Modules group related features, and routing manages navigation. RxJS manages asynchronous data. Signals mnages UI state.
 

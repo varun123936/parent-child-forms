@@ -1266,3 +1266,8 @@ app.get("/search/:query", checkCache, async (req, res) => {
 });
 
 app.listen(3000, () => console.log("Server running on port 3000"));
+
+
+
+Notes:
+This is an application-level editing indicator, not a complete database-level locking mechanism.

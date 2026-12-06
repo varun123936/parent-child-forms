@@ -21,8 +21,10 @@ export interface AddressDetails {
   country: string;
 }
 
+export type PaymentMethod = 'card' | 'paypal' | '';
+
 export interface PaymentDetails {
-  method: 'card' | 'paypal' | '';
+  method: PaymentMethod;
   paymentToken: string;
 }
 

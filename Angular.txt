@@ -1,11 +1,74 @@
-Checklist_FormerEmpcheck_PWD
-CONFIDENTIALITY UNDERTAKING
-CONSENT FORM  Contractors updated 22 April 2022_SZ_April 26 2022
-EAF India_template_compressed
-EPFO Form-2 Nomination & Declaration Form
-EPFO Form-11 Declaration Form
-Nexwave Employee Joining Form
-Night Shift
+When you open an Angular application in a browser, the startup sequence loads index.html, runs main.ts to boot up Angular, initializes your global services and configuration, and finally renders your root AppComponent on the screen.
+Here is the step-by-step journey from the moment a user hits your URL to seeing the page, explained in simple English.
+
+Step 1: Browser Loads index.html
+
+The web server sends index.html to the browser. Inside <body>, there is almost nothing except a custom HTML tag—usually <app-root></app-root>.
+• What happens: The browser doesn't know what <app-root> is yet, so the screen is blank while it downloads the compiled JavaScript bundles (main.js, polyfills.js, styles.css).
+
+Step 2: main.ts Starts the Engine
+
+Once the JavaScript files finish downloading, main.ts is the very first TypeScript file that runs.
+• Modern Angular (Standalone - v17+): main.ts calls bootstrapApplication(AppComponent, appConfig).
+• Legacy Angular (NgModule): main.ts calls platformBrowserDynamic().bootstrapModule(AppModule).
+• What happens: This tells Angular, "Hey, start the framework in the browser and use AppComponent as the main entry component."
+
+Step 3: Configuration & Dependency Injection Setup
+
+Before drawing anything on the screen, Angular reads your app.config.ts (or AppModule providers).
+• What happens: Angular sets up its Dependency Injection (DI) system—registering your router (provideRouter), HTTP client (provideHttpClient), global interceptors, and root services (providedIn: 'root').
+
+Step 4: APP_INITIALIZER (Pre-Startup Tasks)
+
+If your app needs critical data before showing any UI (like fetching environment settings from a server or checking if the user's login token is still valid), Angular runs any functions registered under APP_INITIALIZER (or provideAppInitializer in newer versions).
+• What happens: Angular pauses rendering until these promises or observables finish.
+
+Step 5: Root Component Creation (AppComponent)
+
+Now Angular looks for the <app-root> tag inside index.html and replaces it with your AppComponent.
+• What happens:
+	1. Angular creates an instance of AppComponent (runs its constructor).
+	2. It runs lifecycle hooks like ngOnInit().
+	3. It compiles and renders app.component.html into the browser's DOM.
+
+Step 6: Router Checks the URL
+
+If your app.component.html contains <router-outlet></router-outlet>, the Angular Router wakes up and looks at the browser's address bar (e.g., /dashboard or /login).
+• What happens: The router matches the URL to your app.routes.ts file, runs any route guards (canActivate), lazy-loads the required feature component if needed, and injects that page's HTML right below <router-outlet>.
+
+Step 7: Change Detection Keeps the UI Alive
+
+Once everything is rendered, Angular runs Change Detection (powered by Zone.js or Signals in modern Angular) to sync your TypeScript variables with the HTML template.
+• What happens: The app is now fully interactive—whenever a user clicks a button, types in an input, or receives an HTTP response, Angular automatically updates the screen.
+
+Quick Summary Flow
+
+index.html (<app-root>) ➔ main.ts ➔ app.config.ts (Providers) ➔ APP_INITIALIZER ➔ AppComponent ➔ <router-outlet> (Your Page)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Part 3: Quick revision – All 10 operators
+This table is useful for interview preparation and day-to-day development.
+Operator	What it does	Real-world example
+map()	Transforms data	Convert employee objects into names
+filter()	Filters emissions	Allow only active employees
+tap()	Performs side effects	Log API response, store user data
+switchMap()	Switches to latest inner Observable	Search autocomplete
+mergeMap()	Runs inner Observables concurrently	Multiple file uploads
+concatMap()	Runs inner Observables sequentially	Employee onboarding
+forkJoin()	Waits for all sources to complete	Dashboard API loading
+combineLatest()	Combines latest values	Product filters
+debounceTime()	Waits until emissions stop	Search box
+catchError()	Handles stream errors	API failure handling
+takeUntil()	Unsubscribes when notifier emits	Component cleanup
+takeUntilDestroyed()	Automatically cleans up on Angular destruction	Angular component subscriptions
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Custom directives - text area auto resize, numericOnly, alphaNumeric, minlength(8),maxlength
+Custom pipes - Refer Angular interview Chatgpt
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 1)What is tsconfig.json?
 A)tsconfig.json is a configuration file for the TypeScript compiler (tsc).
@@ -166,18 +229,6 @@ Notes: 1)compile time: this is the time when the code is compiled or translating
        3)In Angular, a builder is command-line tool that is used to perform a specific task or set of tasks, such as building the application,testing the application
          and deploying the application to the server
 
-5)Angular workflow?
-A)1)Angular.json file: It is the file which has various properties and configuration of your angular project. Inside this file,under the build section,you can see the options object.
-                       It has a reference to the main.ts file which tells the builder to start the app from there.
-  2)MAIN.TS file: It is the entry point of our application. The path/name of the main file can be changed but it should also be changed in angular.json file.
-                  Main.ts helps in creating browser environment for the application to run. Main.ts file calls the function bootstrapModule(AppModule) which tells the builder
-                  to bootstrap the app.
-  3)APP.MODULE.TS: This module is created using @NgModule decorator, which has declarations of all components. This file inturn bootstrap and kickstart AppComponent.
-  4)APP.COMPONENT.TS: This component is created using @Component decorator. This our root component. This component has a selector, which is a custom html tag to call the component
-                      and templateUrl and styleUrls.
-  5)INDEX.HTML: Before calling this file compiler will have all details about the components of the app. Since all components are known, the html file calls the root component 
-                which is AppComponent using <app-root> selector.
-
 6)What is module in angular?
 A)A module is a logical grouping of components,directives,services and other related code.
 To define module in angular, you use @NgModule directive. This decorater provides metadata about the module, such as the components,services and directives it contains.
@@ -224,6 +275,14 @@ A)It is a one way binding technique that is used to transfer data from component
 
 15)Property binding?
 A)It helps you to set values for properties of HTML elements.
+When to use?
+- Enable or disable buttons.
+- Dynamically set image URLs.
+- Set input values.
+- Dynamically control CSS classes and styles.
+
+Interpolation displays a value as text.
+Property binding sets an HTML element property.
 
 16)Event binding?
 A)It helps you to send event from view to the component.
@@ -232,6 +291,11 @@ A)It helps you to send event from view to the component.
 A)->Interpolation converts the expression results to strings.
   ->Property binding does not convert thr expression results to strings.
 If you want to set an element property to non string data value, property binding is used.
+
+{{ }} – Show data.
+[ ] – Send data to HTML.
+( ) – Receive user events.
+[( )] – Synchronize both sides.
 
 18)Difference between attribute and property?
 A)Attribute values are once declare,that's final. But in case of properties,we can change DOM values at runtime.
@@ -571,6 +635,76 @@ Browser loads empty HTML and Angular bundles (JS files).
 Angular runs in the browser.
 UI is created after JS loads.
 
+
+Scenerio Based Questions
+1. How do you handle large data sets that effection application performance.
+
+2. What if you face performance issue. What are the things you look into to rectify.
+I would not immediately start changing code. First, I would identify the actual bottleneck.
+Step-by-step debugging approach
+1. Check Network tab
+   
+   Open Chrome DevTools → Network.
+   
+   Check:
+   - Which API is taking more time?
+   - Is the API returning a huge response?
+   - Are unnecessary API calls happening repeatedly?
+   - Are there duplicate API calls?
+2. Check Angular rendering
+   
+   Use Angular DevTools to inspect component change detection and component performance.
+   
+   Check:
+   - Is a component rendering unnecessarily?
+   - Are too many components being checked?
+   - Are expensive functions running repeatedly in templates?
+   - Are lists recreating DOM elements unnecessarily?
+3. Check JavaScript execution
+   
+   Use Chrome DevTools → Performance.
+   
+   Look for:
+   - Long-running JavaScript functions.
+   - Heavy calculations.
+   - Main-thread blocking.
+   - Unnecessary loops.
+4. Check memory usage
+   
+   Use Chrome DevTools → Memory.
+   
+   Look for:
+   - Memory leaks.
+   - Subscriptions not cleaned up.
+   - Event listeners not removed.
+   - Components or objects being retained unnecessarily.
+5. Check application size
+   
+   Check whether large third-party libraries or unnecessary modules increase the initial bundle size.
+   
+   Consider lazy loading, tree shaking and code splitting.
+6. Check backend and database
+   
+   If API calls are slow, investigate backend execution time, database queries, indexes and external service calls.
+Example: Real-time issue
+Suppose an employee page takes 8 seconds to load.
+
+After investigation:
+- API response takes 1 second.
+- Angular receives 20,000 employees.
+- Rendering all employees takes 7 seconds.
+The problem is not the API. The main problem is DOM rendering.
+
+I would consider:
+- Server-side pagination.
+- Virtual scrolling.
+- track employee.id.
+- Avoiding unnecessary change detection.
+Interview answer:
+
+"I use a systematic approach. I check the Network tab for API delays, Angular DevTools for change detection, Performance tools for JavaScript execution, Memory tools for leaks, and backend/database metrics for server-side bottlenecks. Once I identify the root cause, I optimize that particular area."
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
   

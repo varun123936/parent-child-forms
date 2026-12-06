@@ -1,3 +1,12 @@
+For a MEAN stack developer, I recommend this order:
+1. JavaScript fundamentals – closures, scope, this, promises, HOF.
+2. Event Loop – call stack, microtasks, macrotasks.
+3. Async programming – async/await, Promise methods, error handling.
+4. Node.js – streams, buffers, clustering, memory leaks.
+5. Express – middleware, routing, error handling, security.
+6. Authentication – JWT, sessions, cookies, OAuth 2.0.
+7. Production concepts – Redis, rate limiting, microservices, resilience.
+
 ADVANCED JAVASCRIPT INTERVIEW QUESTIONS
 🧠 1. Event Loop & Concurrency
 Q1: Explain the event loop and how it handles async operations.

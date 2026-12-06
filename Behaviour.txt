@@ -6,11 +6,17 @@ A – What did you do?
 R – What happened in the end?
 
 1)Tell me about yourself?
-I am a Full-Stack Developer with around 4 years of experience working on Angular and Node.js enterprise applications. On the backend, I develop RESTful APIs using Node.js and Express.js,
-where I built a document generation system, optimized PDF size, and replaced a costly third-party vendor tool.
-On the Angular side, I optimized API calls using RxJS, managed shared state efficiently and created reusable components and 
-implemented the OnPush change detection strategy to minimize re‑renders and enhance application efficiency.
-I am currently upskilling myself in AWS and DevOps to improve my knowledge of how applications are deployed ansd how systems are managed.
+Hi, I'm Varun. I have around 5 years of experience as a Full-Stack Software Engineer, mainly working with Angular, Node.js, and Express.js.
+
+Currently, I'm working with Accenture on an enterprise application called LMPS and Polaris, where I primarily work on Angular development. I have worked on features like multi-profile switching, role-based permissions, dynamic UI rendering, Quality Checklist workflows, and API integration. I also used RxJS and BehaviorSubject to manage shared application state and improve the user experience.
+
+Previously, I worked at Capgemini, where I developed a document generation system using Node.js and Express.js. We replaced an expensive third-party document generation tool with our own solution using PDFKit and TinyMCE. I also worked on PDF compression, auto-save functionality, and document locking to prevent multiple users from editing the same document simultaneously.
+
+Apart from my professional experience, I have been working on improving my knowledge of AWS, DevOps, and AI integration. I recently built an AWS-based serverless order management project using Node.js, Lambda, API Gateway, SQS, DynamoDB, Terraform, and Gemini API.
+
+My main strength is developing end-to-end application features, working on both frontend and backend, and solving real-time application problems.
+
+That's a brief introduction about me.
 
 
 2)Can you tell me about a challenge you faced in a project and how you overcame it?

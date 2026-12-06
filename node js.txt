@@ -1,5 +1,13 @@
 https://lnkd.in/g8v3NQTP
 
+e.preventDefault()	Stops the browser's default action
+Event bubbling	        Event travels from child to parent
+Event capturing	        Event travels from parent to child
+Event delegation	One parent listener handles child events
+
+Optional chaining
+Safely accesses nested properties.
+
 The time between the start of the block and the actual declaration is called the Temporal Dead Zone.
 
 JWT vs HMAC
@@ -60,6 +68,12 @@ response.json() reads and parses the response body stream into a JavaScript obje
   // ✅ Converting object to JSON string
   // ✅ Setting Content-Type header
   // ✅ Sending response to browser
+
+Why use express.json()?
+Parses JSON request body and stores it in req.body.
+
+Why use express.urlencoded()?
+Parses HTML form data (application/x-www-form-urlencoded).
 
 1)what is e.preventDefault()?
 A)

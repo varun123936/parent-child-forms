@@ -407,3 +407,13 @@ which is why data remains available even after stopping and restarting the serve
 
 
 
+Event Loop: Helps Node.js handle asynchronous operations without blocking the main JavaScript thread.
+
+Throttling: Limits how frequently a function executes.
+
+Polyfill: Provides missing JavaScript functionality in older environments.
+
+Garbage Collector: Automatically reclaims memory occupied by unreachable objects.
+
+Map vs WeakMap: Map strongly holds keys; WeakMap weakly holds object keys, allowing them to be garbage-collected when no other strong references exist.
+

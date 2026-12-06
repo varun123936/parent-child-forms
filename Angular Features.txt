@@ -36,12 +36,16 @@ No need for a routing module. Routes can lazy-load standalone components directl
 
 Angular 16 features
 
+RxJS is designed to handle asynchronous data streams and complex event-based operations.
+Signals are designed to manage application state and automatically notify Angular when that state changes.
+
 1) Signals - Reactive State management
      -> Signals track and react to changes automatically(no RXJS needed)
      -> Signals improve reactivity and performance.
 Before Angular 16, component reactivity was based on:
 
 Zone.js (for change detection),
+Zone.js is a JavaScript library that tracks asynchronous operations and provides notifications when they execute or complete.
 RxJS observables / Subjects, and
 The AsyncPipe in templates.
 
