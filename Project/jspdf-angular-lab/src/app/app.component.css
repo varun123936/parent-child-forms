@@ -1,0 +1,48 @@
+.checkout-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.checkout-header {
+  margin-bottom: 32px;
+}
+
+.checkout-header h1 {
+  margin: 4px 0 8px;
+}
+
+.eyebrow,
+.step-count {
+  color: #526174;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.step-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.step-navigation a {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  color: #1e293b;
+  padding: 8px 14px;
+  text-decoration: none;
+}
+
+.step-navigation a:hover,
+.step-navigation a:focus-visible {
+  background: #e2e8f0;
+}
+
+.step-card {
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  padding: 28px;
+}
